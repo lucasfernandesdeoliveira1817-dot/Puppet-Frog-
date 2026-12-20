@@ -28,6 +28,20 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+      - name: Tema claro sempre (Android nao escurece o app)
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib, re
+          res = pathlib.Path("android/app/src/main/res")
+          for f in sorted(res.glob("values*/styles.xml")):
+              t = f.read_text()
+              if "forceDarkAllowed" in t:
+                  continue
+              t2 = re.sub(r"(</style>)", r'        <item name="android:forceDarkAllowed">false</item>\n    \1', t)
+              if t2 != t:
+                  f.write_text(t2)
+                  print("forceDarkAllowed=false em", f)
+          PYEOF
       - name: Ícone do Puppet Frog no app
         run: |
           python3 -m pip install --quiet Pillow

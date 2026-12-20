@@ -71,7 +71,6 @@ jobs:
               <color name="colorPrimary">#2E8B57</color>
               <color name="colorPrimaryDark">#DFF3D8</color>
               <color name="colorAccent">#2E8B57</color>
-              <color name="ic_launcher_background">#DFF3D8</color>
           </resources>
           '''
           res = pathlib.Path("android/app/src/main/res")

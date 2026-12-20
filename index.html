@@ -1435,6 +1435,9 @@
   font-size:14px;font-weight:950;box-shadow:0 4px 14px rgba(0,0,0,.35);
   border:1.5px solid #fff3bf;white-space:nowrap}
 #animJointLabel.show{display:block}
+.studioLibBtn.on{background:linear-gradient(180deg,#ffe066,#f5b921)!important;color:#5a3a00!important}
+#studioExtraRow .studioBtn{flex:1;min-height:42px}
+#studioOnionBtn.on{background:linear-gradient(180deg,#b8f1cc,#57c785)!important;color:#0d3d1e!important}
 #studioTrackWrap{height:48px}
 .studioKey{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:8px}
 #studioPlayhead{width:4px;margin-left:-2px}
@@ -1567,7 +1570,7 @@ body[data-page="animar"] #loupe.show{display:block}
 </div>
 
 <header id="top">
-  <div id="badgeRow"><div id="badge">PUPPET FROG · v79 MANUAL</div><div id="viewLabel"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span id="viewLabelText">frente · 0°</span></div></div>
+  <div id="badgeRow"><div id="badge">PUPPET FROG · v80 MANUAL</div><div id="viewLabel"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span id="viewLabelText">frente · 0°</span></div></div>
   <div id="instruction">Você coloca tudo na mão ✋ Coloque o Quadril</div>
   <div id="pageInstruction">Escolhe o modelo pra começar 🐸</div>
 </header>
@@ -1709,7 +1712,17 @@ body[data-page="animar"] #loupe.show{display:block}
         <button class="studioLibBtn" data-lib="parado">PARADO</button>
         <button class="studioLibBtn" data-lib="acenar">ACENAR</button>
         <button class="studioLibBtn" data-lib="atacar">ATACAR</button>
+        <button class="studioLibBtn" data-lib="dancar">DANÇAR</button>
+        <button class="studioLibBtn" data-lib="girar">GIRAR</button>
+        <button class="studioLibBtn" data-lib="chutar">CHUTAR</button>
+        <button class="studioLibBtn" data-lib="sentar">SENTAR</button>
+        <button class="studioLibBtn" data-lib="deitar">DEITAR</button>
         <button class="studioLibBtn" id="studioResetPoseBtn">POSE ZERO</button>
+      </div>
+      <div class="studioRow" id="studioExtraRow">
+        <button class="studioBtn on" id="studioOnionBtn" aria-label="Fantasma do quadro anterior">👻 FANTASMA</button>
+        <button class="studioBtn" id="studioMirrorBtn" aria-label="Espelhar animação">🪞 ESPELHAR</button>
+        <button class="studioBtn" id="studioSpeedBtn" aria-label="Velocidade da animação">VELOCIDADE 1×</button>
       </div>
       <div id="studioTrackWrap" aria-label="Linha do tempo">
         <div id="studioTrack"></div>
@@ -1736,7 +1749,7 @@ body[data-page="animar"] #loupe.show{display:block}
       <div class="studioRow" id="studioRootRow"><span>SUBIR/DESCER</span>
         <input type="range" id="studioRootY" min="-20" max="60" value="0" aria-label="Subir ou descer o corpo">
       </div>
-      <div id="studioHint">Arrasta mão, pé, cabeça ou tronco pra posar o quadro. No vazio gira a câmera. Arrasta o marcador da linha do tempo pra navegar; toca num quadro pra editar.</div>
+      <div id="studioHint">Arrasta mão, pé, cabeça ou tronco pra posar o quadro. No vazio gira a câmera. Arrasta o marcador da linha do tempo pra navegar; toca num quadro pra editar. 👻 FANTASMA mostra o quadro anterior, 🪞 ESPELHAR vira a animação pro outro lado. Ossos azuis = lado esquerdo, laranja = direito.</div>
     </div>
     <div class="page" id="page-testar" role="tabpanel" aria-label="Testar e exportar">
       <div class="pageHead"><h2><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Testar e exportar</h2><p>Veja, salve<br>e baixe</p></div>
@@ -6242,7 +6255,68 @@ function tx(i){
      origWeights:coverage>0.35?owAll:null,origIndices:coverage>0.35?oiAll:null,origCoverage:coverage,
      origJointPos:(coverage>0.35&&bonePos.some(Boolean))?bonePos:null};
 }
-function nx(i,e){i.computeBoundingBox();let t=i.boundingBox,n=new C,s=new C;if(t.getSize(n),t.getCenter(s),!(n.y>1e-4)||!isFinite(n.y))throw new Error("tamanho");let r=e/n.y,o=new Ce().makeTranslation(-s.x*r,-t.min.y*r,-s.z*r).multiply(new Ce().makeScale(r,r,r));i.applyMatrix4(o),i.computeBoundingBox();return o}async function ix(i,opts){if(dr)return;let isExample=!!(opts&&opts.example);let e=i.name||"modelo.glb";dr=!0,gn(),ur("Carregando modelo\u2026 \u23F3 "+e),vt("Carregando modelo\u2026 \u23F3"),await new Promise(t=>setTimeout(t,60));try{dt&&ne("testPageBtn").click();let t=await i.arrayBuffer(),_b=new Uint8Array(t.slice(0,64)),_magic=String.fromCharCode(_b[0],_b[1],_b[2],_b[3]),_txt=new TextDecoder().decode(_b).replace(/^\s+/,""),_isGlb=_magic==="glTF",_isGltf=!_isGlb&&_txt.charAt(0)==="{";if(!_isGlb&&!_isGltf&&!/\.(glb|gltf)$/i.test(e))throw new Error("formato");if(!/\.(glb|gltf)$/i.test(e))e=e+(_isGltf?".gltf":".glb");let n=(_isGltf||(!_isGlb&&/\.gltf$/i.test(e)))?parseGltfFile(t):J_(t),s=n.json,r=n.bin,estTris=estimateTriangles(s),preHeavy=estTris>6e4||i.size>8*1048576;preHeavy&&(vr.setPixelRatio(ps2PixelRatio()),Wo(),ur("Modelo pesado: pode ficar lento \u26A0\uFE0F Carregando com cuidado\u2026"),await new Promise(f=>setTimeout(f,80))),o=s.extensionsUsed||[];if(o.indexOf("KHR_draco_mesh_compression")>=0||o.indexOf("EXT_meshopt_compression")>=0)throw new Error("comprimido");let a=!!(s.skins&&s.skins.length||s.animations&&s.animations.length||(s.meshes||[]).some(f=>(f.primitives||[]).some(v=>v.attributes&&v.attributes.JOINTS_0!==void 0))),c=$_(s,r);j_(s);let l=Q_(s,r),h=await new Promise((f,v)=>new lr().parse(l,"",f,v)),u=tx(h),oriented=false;let normMat=(opts&&opts.project)?new Ce():nx(u.geometry,Jc);if(u.origJointPos)u.origJointPos=u.origJointPos.map(p=>{if(!p)return null;let v=oriented?new C(p[0],p[2],-p[1]):new C(p[0],p[1],p[2]);return v.applyMatrix4(normMat).toArray();});let d,m=!1,texData=null;if(window.__texLoaded=!1,c&&u.hasUV){let f=await ex(c,512);texData=f;let v=new Oi().load(f,()=>{window.__texLoaded=!0},void 0,()=>{window.__texLoaded=!1});v.colorSpace=je,v.flipY=!1,v.magFilter=Ct,v.minFilter=Pn,d=new Sn({map:v,roughness:.85,metalness:0,side:Pt,vertexColors:u.hasColor}),m=!0}else d=new Sn({color:9426580,roughness:.85,metalness:0,side:Pt,vertexColors:u.hasColor});let g=u.triangles>6e4;vr.setPixelRatio(ps2PixelRatio()),Wo(),clipStGlobal=setupClips(h,s,r,oriented,normMat,d),Yu(u.geometry,d,{clipState:clipStGlobal,imported:!isExample,fileName:isExample?null:e,sizeBytes:isExample?null:i.size,triangles:u.triangles,hasRig:a,hasTexture:m,heavy:g,textureData:texData,origWeights:u.origWeights,origIndices:u.origIndices,origCoverage:u.origCoverage,origJointPos:u.origJointPos,orientation:oriented?"corrigida":"normal",rotations:0,decimated:!1,sourceKey:isExample?"exemplo-modelo-com-ossos":e+"|"+i.size+"|"+u.triangles}),$c=0,ws.length=0,Go();En=0,Gi=.1,Yt=null,Kn(0,!0),Dn(),gn();let autoLight=null;if(g&&!(opts&&opts.project)){ur("Modelo pesado: deixando leve automaticamente… 🪶 Não fecha a tela.");autoLight=await lightenModel({auto:true});}if(isExample&&(origJointPos||origFi)&&!manualOriginalUsed){let wasDr=dr;dr=false;manualUseModelBones();dr=wasDr;}let p=isExample?"Exemplo com esqueleto pronto 🦴 As 15 juntas já estão no corpo — ajusta na mão ou aperta ▶ TESTAR.":"Modelo carregado ✓ Você coloca tudo na mão ✋ As bolinhas estão na fileira da esquerda: arrasta uma por uma pro corpo, os pesos calculam sozinhos ✓";p+=" Se o modelo veio de cabeça pra baixo ou deitado, toca em VIRAR DE PÉ na página MODELO (ou OSSOS) até endireitar.";if(origJointPos||origFi)p+=" Ele veio com ossos/pesos próprios 🦴 — nada foi aplicado: se quiser usar, aperta USAR OSSOS/PESOS DO MODELO.";else if(a)p+=" Ele veio com rig, mas sem ossos/pesos aproveitáveis aqui — coloca as bolinhas na mão.";if(clipStGlobal)p+=" Ele também veio com animações próprias 🎬 No TESTAR você escolhe ANDAR, PULAR, PARADO ou MEUS OSSOS.";if(!m)p+=" Sem textura embutida: ficou com cor lisa.";if(autoLight)p+=" Modelo deixado leve: "+Math.round(autoLight.before/1e3)+" mil → "+Math.round(autoLight.after/1e3)+" mil triângulos 🪶 (arquivo original intocado).";else if(g)p+=" ⚠️ Não consegui deixar leve sozinho; toca em DEIXAR LEVE 🪶";ur(p),vt(isExample?"Exemplo com esqueleto 🦴":autoLight?"Modelo deixado leve 🪶":"Modelo carregado ✓ Você coloca tudo na mão ✋"),rl(),frameSoon(160),setTimeout(()=>{if(!dt)rl()},520)}catch(t){console.warn("importa\xE7\xE3o falhou:",t&&t.message),ur(t&&t.message==="formato"?"Esse arquivo n\xE3o \xE9 um modelo 3D \u{1F615} Escolhe um arquivo .glb ou .gltf. O modelo atual continua aqui.":t&&t.message==="externo"?"Esse .gltf depende de arquivos separados (textura/buffer fora dele) e n\xE3o abre sozinho \u{1F615} Exporta como .glb, que junta tudo num arquivo s\xF3. O modelo atual continua aqui.":t&&t.message==="comprimido"?"Esse modelo veio comprimido e n\xE3o abre aqui \u{1F615} Exporta sem compress\xE3o (sem Draco/Meshopt). O modelo atual continua aqui.":"N\xE3o consegui abrir esse modelo \u{1F615} Ele pode estar incompleto ou danificado. O modelo atual continua aqui \u2014 tenta baixar de novo."),vt("N\xE3o consegui abrir esse modelo \u{1F615}")}finally{dr=!1,gn()}}ne("openBtn").onclick=()=>{if(!_i){vt("Espera a personagem carregar \u{1F438}");return}ne("fileInput").click()};ne("fileInput").addEventListener("change",i=>{let e=i.target.files&&i.target.files[0];i.target.value="",e&&ix(e)});var Is=new en;mn.add(Is);var sx=new sr(.038,18,14);for(let i of Ye){let e=Xe[i.id];e.marker=new ct(sx,new zt({color:i.color,depthTest:!1,transparent:!0,opacity:.9})),e.marker.renderOrder=1e3,e.marker.frustumCulled=!1,Is.add(e.marker);let t=new ct(new sr(.047,18,14),new zt({color:16767309,depthTest:!1,transparent:!0,opacity:.14,wireframe:!0}));t.renderOrder=999,t.frustumCulled=!1,e.halo=t,Is.add(t)}var Zu=Ye.filter(i=>i.parent).map(i=>[i.parent,i.id]),jc=new Float32Array(Zu.length*6),ol=new xt;ol.setAttribute("position",new $e(jc,3));var al=new Ss(ol,new Ni({color:16777215,depthTest:!1,transparent:!0,opacity:.55}));al.renderOrder=998;al.frustumCulled=!1;Is.add(al);var Hi=new ct(new ir(.052,.058,44),new zt({color:16767309,depthTest:!1,transparent:!0,opacity:.42,side:Pt}));Hi.renderOrder=1001;Hi.frustumCulled=!1;Is.add(Hi);function Dn(){Ye.forEach((e,t)=>{let n=Xe[e.id],act=jointActive(e);n.marker.visible=act&&!document.body.classList.contains('anim-fs');n.halo.visible=act&&t===yt&&!dt&&!document.body.classList.contains('anim-fs');n.marker.position.copy(tposeAnimPos&&tposeAnimPos[e.id]||n.pos),n.halo.position.copy(tposeAnimPos&&tposeAnimPos[e.id]||n.pos);let s=t===yt&&!dt&&!document.body.classList.contains('anim-fs');n.marker.scale.setScalar(s?(document.body.dataset.page==="animar"?1.6:1.18):1),n.marker.material.color.set(e.color),n.marker.material.opacity=s?.94:.9,n.halo.visible=s,n.halo.material.opacity=s?.16:.14,n.halo.scale.setScalar(1.08+Math.sin(performance.now()*.0025)*.05)});let i=Xe[Ye[yt].id];Hi.visible=!dt&&!document.body.classList.contains('anim-fs'),Hi.position.copy(tposeAnimPos&&tposeAnimPos[Ye[yt].id]||i.pos),Hi.lookAt(Dt.position),Hi.scale.setScalar(1.04+Math.sin(performance.now()*.0025)*.035),Zu.forEach(([e,t],n)=>{let tj=Ye.find(j=>j.id===t),show=tj&&jointActive(tj);jc.set((tposeAnimPos&&tposeAnimPos[e]||Xe[e].pos).toArray(),n*6),jc.set((show?(tposeAnimPos&&tposeAnimPos[t]||Xe[t].pos):(tposeAnimPos&&tposeAnimPos[e]||Xe[e].pos)).toArray(),n*6+3)}),ol.attributes.position.needsUpdate=!0,Is.visible=!dt&&document.body.dataset.page!=="pintar"&&document.body.dataset.page!=="modelo"&&!document.body.classList.contains('anim-fs')}var cl=ne("chips");Ye.forEach((i,e)=>{let t=document.createElement("button");t.className="chip",t.textContent=i.name,t.dataset.index=e;t.onclick=()=>Kn(e,!0,!0),cl.appendChild(t)});function Kn(i,e=!1,t=!1){
+function nx(i,e){i.computeBoundingBox();let t=i.boundingBox,n=new C,s=new C;if(t.getSize(n),t.getCenter(s),!(n.y>1e-4)||!isFinite(n.y))throw new Error("tamanho");let r=e/n.y,o=new Ce().makeTranslation(-s.x*r,-t.min.y*r,-s.z*r).multiply(new Ce().makeScale(r,r,r));i.applyMatrix4(o),i.computeBoundingBox();return o}async function ix(i,opts){if(dr)return;let isExample=!!(opts&&opts.example);let e=i.name||"modelo.glb";dr=!0,gn(),ur("Carregando modelo\u2026 \u23F3 "+e),vt("Carregando modelo\u2026 \u23F3"),await new Promise(t=>setTimeout(t,60));try{dt&&ne("testPageBtn").click();let t=await i.arrayBuffer(),_b=new Uint8Array(t.slice(0,64)),_magic=String.fromCharCode(_b[0],_b[1],_b[2],_b[3]),_txt=new TextDecoder().decode(_b).replace(/^\s+/,""),_isGlb=_magic==="glTF",_isGltf=!_isGlb&&_txt.charAt(0)==="{";if(!_isGlb&&!_isGltf&&!/\.(glb|gltf)$/i.test(e))throw new Error("formato");if(!/\.(glb|gltf)$/i.test(e))e=e+(_isGltf?".gltf":".glb");let n=(_isGltf||(!_isGlb&&/\.gltf$/i.test(e)))?parseGltfFile(t):J_(t),s=n.json,r=n.bin,estTris=estimateTriangles(s),preHeavy=estTris>6e4||i.size>8*1048576;preHeavy&&(vr.setPixelRatio(ps2PixelRatio()),Wo(),ur("Modelo pesado: pode ficar lento \u26A0\uFE0F Carregando com cuidado\u2026"),await new Promise(f=>setTimeout(f,80))),o=s.extensionsUsed||[];if(o.indexOf("KHR_draco_mesh_compression")>=0||o.indexOf("EXT_meshopt_compression")>=0)throw new Error("comprimido");let a=!!(s.skins&&s.skins.length||s.animations&&s.animations.length||(s.meshes||[]).some(f=>(f.primitives||[]).some(v=>v.attributes&&v.attributes.JOINTS_0!==void 0))),c=$_(s,r);j_(s);let l=Q_(s,r),h=await new Promise((f,v)=>new lr().parse(l,"",f,v)),u=tx(h),oriented=false;let normMat=(opts&&opts.project)?new Ce():nx(u.geometry,Jc);if(u.origJointPos)u.origJointPos=u.origJointPos.map(p=>{if(!p)return null;let v=oriented?new C(p[0],p[2],-p[1]):new C(p[0],p[1],p[2]);return v.applyMatrix4(normMat).toArray();});let d,m=!1,texData=null;if(window.__texLoaded=!1,c&&u.hasUV){let f=await ex(c,512);texData=f;let v=new Oi().load(f,()=>{window.__texLoaded=!0},void 0,()=>{window.__texLoaded=!1});v.colorSpace=je,v.flipY=!1,v.magFilter=Ct,v.minFilter=Pn,d=new Sn({map:v,roughness:.85,metalness:0,side:Pt,vertexColors:u.hasColor}),m=!0}else d=new Sn({color:9426580,roughness:.85,metalness:0,side:Pt,vertexColors:u.hasColor});let g=u.triangles>6e4;vr.setPixelRatio(ps2PixelRatio()),Wo(),clipStGlobal=setupClips(h,s,r,oriented,normMat,d),Yu(u.geometry,d,{clipState:clipStGlobal,imported:!isExample,fileName:isExample?null:e,sizeBytes:isExample?null:i.size,triangles:u.triangles,hasRig:a,hasTexture:m,heavy:g,textureData:texData,origWeights:u.origWeights,origIndices:u.origIndices,origCoverage:u.origCoverage,origJointPos:u.origJointPos,orientation:oriented?"corrigida":"normal",rotations:0,decimated:!1,sourceKey:isExample?"exemplo-modelo-com-ossos":e+"|"+i.size+"|"+u.triangles}),$c=0,ws.length=0,Go();En=0,Gi=.1,Yt=null,Kn(0,!0),Dn(),gn();let autoLight=null;if(g&&!(opts&&opts.project)){ur("Modelo pesado: deixando leve automaticamente… 🪶 Não fecha a tela.");autoLight=await lightenModel({auto:true});}if(isExample&&(origJointPos||origFi)&&!manualOriginalUsed){let wasDr=dr;dr=false;manualUseModelBones();dr=wasDr;}let p=isExample?"Exemplo com esqueleto pronto 🦴 As 15 juntas já estão no corpo — ajusta na mão ou aperta ▶ TESTAR.":"Modelo carregado ✓ Você coloca tudo na mão ✋ As bolinhas estão na fileira da esquerda: arrasta uma por uma pro corpo, os pesos calculam sozinhos ✓";p+=" Se o modelo veio de cabeça pra baixo ou deitado, toca em VIRAR DE PÉ na página MODELO (ou OSSOS) até endireitar.";if(origJointPos||origFi)p+=" Ele veio com ossos/pesos próprios 🦴 — nada foi aplicado: se quiser usar, aperta USAR OSSOS/PESOS DO MODELO.";else if(a)p+=" Ele veio com rig, mas sem ossos/pesos aproveitáveis aqui — coloca as bolinhas na mão.";if(clipStGlobal)p+=" Ele também veio com animações próprias 🎬 No TESTAR você escolhe ANDAR, PULAR, PARADO ou MEUS OSSOS.";if(!m)p+=" Sem textura embutida: ficou com cor lisa.";if(autoLight)p+=" Modelo deixado leve: "+Math.round(autoLight.before/1e3)+" mil → "+Math.round(autoLight.after/1e3)+" mil triângulos 🪶 (arquivo original intocado).";else if(g)p+=" ⚠️ Não consegui deixar leve sozinho; toca em DEIXAR LEVE 🪶";ur(p),vt(isExample?"Exemplo com esqueleto 🦴":autoLight?"Modelo deixado leve 🪶":"Modelo carregado ✓ Você coloca tudo na mão ✋"),rl(),frameSoon(160),setTimeout(()=>{if(!dt)rl()},520)}catch(t){console.warn("importa\xE7\xE3o falhou:",t&&t.message),ur(t&&t.message==="formato"?"Esse arquivo n\xE3o \xE9 um modelo 3D \u{1F615} Escolhe um arquivo .glb ou .gltf. O modelo atual continua aqui.":t&&t.message==="externo"?"Esse .gltf depende de arquivos separados (textura/buffer fora dele) e n\xE3o abre sozinho \u{1F615} Exporta como .glb, que junta tudo num arquivo s\xF3. O modelo atual continua aqui.":t&&t.message==="comprimido"?"Esse modelo veio comprimido e n\xE3o abre aqui \u{1F615} Exporta sem compress\xE3o (sem Draco/Meshopt). O modelo atual continua aqui.":"N\xE3o consegui abrir esse modelo \u{1F615} Ele pode estar incompleto ou danificado. O modelo atual continua aqui \u2014 tenta baixar de novo."),vt("N\xE3o consegui abrir esse modelo \u{1F615}")}finally{dr=!1,gn()}}ne("openBtn").onclick=()=>{if(!_i){vt("Espera a personagem carregar \u{1F438}");return}ne("fileInput").click()};ne("fileInput").addEventListener("change",i=>{let e=i.target.files&&i.target.files[0];i.target.value="",e&&ix(e)});var Is=new en;mn.add(Is);
+/* v80: ossos novos — bolinha com anel, capsula grossa colorida por lado
+   (esquerdo azul-petroleo, direito laranja, centro amarelo). */
+function boneSideColor(id){
+  if(/E$/.test(id))return 0x0ea5c6;
+  if(/D$/.test(id))return 0xff7f51;
+  return 0xffc93c;
+}
+var sx=new sr(.034,20,16),ringGeo=new ir(.043,.052,40);
+for(let i of Ye){let e=Xe[i.id];
+  e.marker=new ct(sx,new zt({color:boneSideColor(i.id),depthTest:!1,transparent:!0,opacity:.96}));
+  e.marker.renderOrder=1002;e.marker.frustumCulled=!1;Is.add(e.marker);
+  e.ring=new ct(ringGeo,new zt({color:16777215,depthTest:!1,transparent:!0,opacity:.95,side:Pt}));
+  e.ring.renderOrder=1001;e.ring.frustumCulled=!1;Is.add(e.ring);
+  let t=new ct(new sr(.05,18,14),new zt({color:16767309,depthTest:!1,transparent:!0,opacity:.14,wireframe:!0}));
+  t.renderOrder=999;t.frustumCulled=!1;e.halo=t,Is.add(t)}
+var Zu=Ye.filter(i=>i.parent).map(i=>[i.parent,i.id]),jc=new Float32Array(Zu.length*6),ol=new xt;ol.setAttribute("position",new $e(jc,3));var al=new Ss(ol,new Ni({color:16777215,depthTest:!1,transparent:!0,opacity:.16}));al.renderOrder=998;al.frustumCulled=!1;Is.add(al);
+var boneCapsules=Zu.map(([parent,id])=>{
+  let torso=(parent==="quadril"||parent==="peito")&&!/^(ombro|perna)/.test(id);
+  let m=new ct(new sr(1,14,10),new zt({color:boneSideColor(id),depthTest:!1,transparent:!0,opacity:.88}));
+  m.renderOrder=1000;m.frustumCulled=!1;Is.add(m);
+  return{mesh:m,parent:parent,id:id,r:torso?.021:.0155};
+});
+var _boneUp=new C(0,1,0),_boneDir=new C(),_boneMid=new C();var Hi=new ct(new ir(.052,.058,44),new zt({color:16767309,depthTest:!1,transparent:!0,opacity:.42,side:Pt}));Hi.renderOrder=1001;Hi.frustumCulled=!1;Is.add(Hi);function Dn(){Ye.forEach((e,t)=>{let n=Xe[e.id],act=jointActive(e);n.marker.visible=act&&!document.body.classList.contains('anim-fs');n.halo.visible=act&&t===yt&&!dt&&!document.body.classList.contains('anim-fs');n.marker.position.copy(tposeAnimPos&&tposeAnimPos[e.id]||n.pos),n.halo.position.copy(tposeAnimPos&&tposeAnimPos[e.id]||n.pos);let s=t===yt&&!dt&&!document.body.classList.contains('anim-fs');n.marker.scale.setScalar(s?(document.body.dataset.page==="animar"?1.6:1.18):1),n.marker.material.color.set(e.color),n.marker.material.opacity=s?.94:.9,n.halo.visible=s,n.halo.material.opacity=s?.16:.14,n.halo.scale.setScalar(1.08+Math.sin(performance.now()*.0025)*.05)});let i=Xe[Ye[yt].id];Hi.visible=!dt&&!document.body.classList.contains('anim-fs'),Hi.position.copy(tposeAnimPos&&tposeAnimPos[Ye[yt].id]||i.pos),Hi.lookAt(Dt.position),Hi.scale.setScalar(1.04+Math.sin(performance.now()*.0025)*.035),Zu.forEach(([e,t],n)=>{let tj=Ye.find(j=>j.id===t),show=tj&&jointActive(tj);jc.set((tposeAnimPos&&tposeAnimPos[e]||Xe[e].pos).toArray(),n*6),jc.set((show?(tposeAnimPos&&tposeAnimPos[t]||Xe[t].pos):(tposeAnimPos&&tposeAnimPos[e]||Xe[e].pos)).toArray(),n*6+3)}),ol.attributes.position.needsUpdate=!0;
+  /* v80: aneis das juntas + capsulas dos ossos + nome da selecionada */
+  let pageNow=document.body.dataset.page;
+  Ye.forEach((e,t)=>{let n=Xe[e.id],sel=t===yt&&!dt;
+    if(n.ring){n.ring.visible=n.marker.visible;
+      n.ring.position.copy(n.marker.position);n.ring.lookAt(Dt.position);
+      n.ring.scale.setScalar(sel?1.45:1);
+      n.ring.material.color.set(sel?0xffd23f:16777215);
+      n.ring.material.opacity=sel?1:.9;}
+    n.marker.material.color.set(sel?0xffd23f:boneSideColor(e.id));});
+  boneCapsules.forEach(bc=>{
+    let a=tposeAnimPos&&tposeAnimPos[bc.parent]||Xe[bc.parent].pos;
+    let b=tposeAnimPos&&tposeAnimPos[bc.id]||Xe[bc.id].pos;
+    _boneDir.copy(b).sub(a);let len=_boneDir.length();
+    bc.mesh.visible=len>.01;
+    if(len>.01){_boneMid.copy(a).add(b).multiplyScalar(.5);
+      bc.mesh.position.copy(_boneMid);
+      bc.mesh.quaternion.setFromUnitVectors(_boneUp,_boneDir.normalize());
+      let selSeg=Ye[yt]&&(Ye[yt].id===bc.id||Ye[yt].id===bc.parent)&&!dt;
+      let r=bc.r*(selSeg?1.5:1);
+      bc.mesh.scale.set(r,len/2,r);
+      bc.mesh.material.color.set(boneSideColor(bc.id));
+      bc.mesh.material.opacity=selSeg?1:.88;}
+  });
+  let lbl=ne("animJointLabel");
+  if(lbl&&!studioDrag){
+    let showLbl=!dt&&(pageNow==="ossos"||pageNow==="posar"||pageNow==="animar")
+      &&!document.body.classList.contains("clean")
+      &&!document.body.classList.contains("anim-fs");
+    if(showLbl&&Ye[yt]){
+      let p=tposeAnimPos&&tposeAnimPos[Ye[yt].id]||Xe[Ye[yt].id].pos;
+      let v=(Dn._v||(Dn._v=new C())).copy(p).project(Dt);
+      lbl.textContent=Ye[yt].name;
+      lbl.style.left=((v.x*.5+.5)*innerWidth)+"px";
+      lbl.style.top=((-v.y*.5+.5)*innerHeight)+"px";
+      lbl.classList.add("show");
+    }else lbl.classList.remove("show");
+  }
+  Is.visible=!dt&&pageNow!=="pintar"&&pageNow!=="modelo"&&pageNow!=="tutorial"&&!document.body.classList.contains('anim-fs')}var cl=ne("chips");Ye.forEach((i,e)=>{let t=document.createElement("button");t.className="chip",t.textContent=i.name,t.dataset.index=e;t.onclick=()=>Kn(e,!0,!0),cl.appendChild(t)});function Kn(i,e=!1,t=!1){
   let prevJ=Ye[yt];
   if(prevJ&&Xe[prevJ.id].pos.distanceTo(Xe[prevJ.id].initial)>0.01)manualPlaced.add(prevJ.id);
   let dir=i>=yt?1:-1;yt=((i%Ye.length)+Ye.length)%Ye.length;let guard=0;while(!jointActive(Ye[yt])&&guard++<Ye.length)yt=((yt+dir)%Ye.length+Ye.length)%Ye.length;if(gn(),Dn(),t&&_i&&!dt){let n=Xe[Ye[yt].id],s=gt?(gt.max.y+gt.min.y)/2:.82;zi={from:pn.clone(),start:performance.now(),dur:380,to:new C(n.pos.x*.05,(()=>{let base=s;if(!Vi){let top=ne("top").getBoundingClientRect(),bot=ne("bottom").getBoundingClientRect(),u=(top.bottom+bot.top)/2,h=2*Rt*Math.tan(Lt.degToRad(Dt.fov/2));base+=(u-innerHeight/2)/innerHeight*h}return base+(n.pos.y-s)*.06})(),n.pos.z*.05)}}e&&cl.children[yt].scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})}function gn(){let i=Ye[yt],e=Xe[i.id];ne("instruction").textContent=dt?(clipState&&clipState.mode==='clip'?"Animação que você escolheu 🎬":"Andando e pulando com seus ossos!"):(manualPlaced.has(i.id)?"Ajuste "+i.name+" se quiser ✋":"Você coloca tudo na mão ✋ Coloque "+i.name+" — arraste até "+i.hint),ne("selectedName").textContent=i.name,ne("selectedMeta").textContent=(activeJoints().indexOf(i)+1)+" de "+activeJoints().length+" \xB7 profundidade z "+e.pos.z.toFixed(2),[...cl.children].forEach((s,r)=>s.classList.toggle("sel",r===yt));let t=ne("cleanJoint");t&&(t.textContent=i.name+" \xB7 "+(activeJoints().indexOf(i)+1)+" de "+activeJoints().length);let n=dt;for(let s of["prevBtn","nextBtn","depthFront","depthBack","resetBtn","saveBtn","cleanBtn","mirrorBtn","snapBtn"])ne(s).disabled=n;manualRefreshUI();document.querySelectorAll(".fineBtn").forEach(s=>s.disabled=n),ne("openBtn").disabled=dt||!_i||dr,updateModelTools(),Go(),typeof poseRefreshUI==="function"&&poseRefreshUI()}var Uu=0;function vt(i){let e=ne("toast");e.textContent=i,e.classList.add("show"),clearTimeout(Uu),Uu=setTimeout(()=>e.classList.remove("show"),2600)}ne("prevBtn").onclick=()=>Kn(yt-1,!0,!0);ne("nextBtn").onclick=()=>Kn(yt+1,!0,!0);ne("undoBtn").onclick=()=>{let i=ws.pop();if(!i)return;if(i.__tpose){tposeRestore(i);Go();return}W_(i),Go(),vt("Desfiz a \xFAltima mudan\xE7a \u21A9")};ne("resetBtn").onclick=()=>{let ja=activeJoints().every(i=>Xe[i.id].pos.distanceTo(Xe[i.id].initial)<.0005);if(ja){vt("As bolinhas já estão na fileira neutra ✓");return}yr();for(let i of Ye)Xe[i.id].pos.copy(Xe[i.id].initial);manualPlaced=new Set();manualBaseCalculated=true;manualOriginalUsed=false;useOrigWeights=false;Dn(),gn(),manualRefreshUI(),vt("Bolinhas de volta à fileira neutra ↺ Você coloca tudo na mão ✋")};function Ku(i){if(dt)return;yr();let e=Dt.position.clone().sub(pn).normalize(),t=Xe[Ye[yt].id];t.pos.addScaledVector(e,i*.04),Vo(t)}ne("depthFront").onclick=()=>Ku(1);ne("depthBack").onclick=()=>Ku(-1);ne("zoomIn").onclick=()=>{Rt=Lt.clamp(Rt*.86,2.2,14),An()};ne("zoomOut").onclick=()=>{Rt=Lt.clamp(Rt*1.16,2.2,14),An()};ne("turnLeftBtn").onclick=()=>Fo(45);ne("turnRightBtn").onclick=()=>Fo(-45);ne("viewFrontBtn").onclick=()=>Rs(0,"frente");ne("viewSideBtn").onclick=()=>Rs(Math.PI/2,"lado esquerdo");ne("viewBackBtn").onclick=()=>Rs(Math.PI,"costas");function ll(){ne("mirrorBtn").classList.toggle("on",mi),ne("snapBtn").classList.toggle("on",gi),ne("mirrorBtn").setAttribute("aria-pressed",mi?"true":"false"),ne("snapBtn").setAttribute("aria-pressed",gi?"true":"false")}ne("mirrorBtn").onclick=()=>{if(mi=!mi,ll(),mi&&!dt){let i=Xe[Ye[yt].id],e=ku[i.id];vt("\u{1FA9E} Espelhar ligado: um lado copia o outro")}else vt("\u{1FA9E} Espelhar desligado")};ne("snapBtn").onclick=()=>{gi=!gi,ll(),vt(gi?"\u{1F9F2} Grudar ligado: a bolinha cola no corpo":"\u{1F9F2} Grudar desligado: bolinha livre")};function zo(i,e=!1){if(dt)return;e&&yr();let t=Xe[Ye[yt].id],n=new C().setFromMatrixColumn(Dt.matrix,0).normalize(),s=new C().setFromMatrixColumn(Dt.matrix,1).normalize(),r=.008;i==="left"?t.pos.addScaledVector(n,-r):i==="right"?t.pos.addScaledVector(n,r):i==="up"?t.pos.addScaledVector(s,r):i==="down"&&t.pos.addScaledVector(s,-r),Vo(t)}document.querySelectorAll(".fineBtn").forEach(i=>{let e=null,t=null,n=!1,s=()=>{clearTimeout(e),clearInterval(t),e=t=null,n=!1};i.addEventListener("pointerdown",r=>{r.preventDefault(),!n&&(n=!0,zo(i.dataset.fine,!0),e=setTimeout(()=>{t=setInterval(()=>zo(i.dataset.fine),120)},750))});for(let r of["pointerup","pointerleave","pointercancel"])i.addEventListener(r,s)});addEventListener("keydown",i=>{let e={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};e[i.key]&&!dt&&document.body.dataset.page!=="modelo"&&(i.preventDefault(),zo(e[i.key],!i.repeat))});var Do=null,Uo=null,camAnim=null,testReturnClean=null;function animateCamera(toR,toP){let fromR=Rt,fromP=pn.clone(),start=performance.now(),token={};camAnim=token;function step(now){if(camAnim!==token)return;let t=Math.min(1,(now-start)/430),e=1-Math.pow(1-t,3);Rt=fromR+(toR-fromR)*e,pn.lerpVectors(fromP,toP,e),An(),t<1?requestAnimationFrame(step):camAnim=null}requestAnimationFrame(step)}function ko(i,quiet){if(i&&(document.body.dataset.page==="pintar"||document.body.dataset.page==="animar"))return;if(Vi!==i){Vi=i,document.body.classList.toggle("clean",i);if(i){Do=Rt,Uo=pn.clone();let e=gt?(gt.max.y+gt.min.y)/2:.82;(()=>{let f=frameCalc();animateCamera(f.R,f.P)})(),quiet||vt(document.body.dataset.page==="modelo"?"\u{1FAB7} Tela limpa: s\xF3 a personagem":"\u{1FAB7} Tela limpa: s\xF3 voc\xEA e os ossos")}else{let r=Do,p=Uo;Do=null,Uo=null;
@@ -6259,7 +6333,7 @@ function limpaZoomExit(){
   let r=FsDo,p=FsUo;FsDo=null;FsUo=null;
   animateCamera(r,p);
 }
-ne("cleanBtn").onclick=()=>ko(!0);ne("showBtnsBtn").onclick=()=>ko(!1);ne("cleanPrev").onclick=()=>Kn(yt-1,!0,!0);ne("cleanNext").onclick=()=>Kn(yt+1,!0,!0);ll();function Cs(i){i.x=Lt.clamp(i.x,-1.15,1.15),i.y=Lt.clamp(i.y,.02,2.05),i.z=Lt.clamp(i.z,-.85,.85)}var bn=new Map,It=null,Oo=new vn,In=null,fr=0,gr=null,Ho=null,Qc=null,pr=!1,el={x:0,y:0},_r=null,Ts=null,tl=0,pi=null,hr=new wo;function Xo(i){let e=i.pos.clone().project(Dt);return{x:(e.x*.5+.5)*innerWidth,y:(-e.y*.5+.5)*innerHeight,behind:e.z>1}}function rx(i,e){let t=null,n=1e9;return Ye.forEach((s,r)=>{if(!jointActive(s))return;let o=Xo(Xe[s.id]);if(o.behind)return;let a=Math.hypot(o.x-i,o.y-e),c=r===yt?a*.68:a;a<64&&c<n&&(n=c,t=r)}),t}function ox(i,e){let t=new Ne(i/innerWidth*2-1,-(e/innerHeight)*2+1);if(hr.setFromCamera(t,Dt),gi&&Zt){let s=performance.now();if(s-tl>=18||!pi){tl=s;let r=hr.intersectObject(Zt,!1);if(r.length){let o=Zt.worldToLocal(r[0].point.clone());o.addScaledVector(hr.ray.direction,.032),Cs(o),pi=o;let a=Dt.getWorldDirection(new C).negate();return Oo.setFromNormalAndCoplanarPoint(a,o),o.clone()}pi=null}else if(pi){let r=new C;return hr.ray.intersectPlane(Oo,r)?(Cs(r),r):pi.clone()}}let n=new C;return hr.ray.intersectPlane(Oo,n)?(Cs(n),n):null}var xr=ne("loupe"),Zc=ne("loupeCanvas").getContext("2d");function ax(){ne("loupeLabel").textContent=Ye[yt].name,xr.classList.add("show")}function Ju(){xr.classList.remove("show")}function cx(){if(!It)return;let i=Xo(It),e=150,t=12;xr.style.left=(i.x<innerWidth/2?innerWidth-e-t:t)+"px";let n=ne("top").getBoundingClientRect();xr.style.top=(Vi?64:Math.max(n.bottom+8,Math.min(n.bottom+8,ne("bottom").getBoundingClientRect().top-e-8)))+"px",ne("loupeLabel").textContent=Ye[yt].name;let s=qt.width/innerWidth,r=132,o=(i.x-r/2)*s,a=(i.y-r/2)*s,c=r*s,l=r*s,h=0,u=0,d=320,m=320;o<0&&(h=-o/c*320,d=320-h,o=0),a<0&&(u=-a/l*320,m=320-u,a=0),o+c>qt.width&&(d=(qt.width-o)/c*320),a+l>qt.height&&(m=(qt.height-a)/l*320),Zc.fillStyle="#173a4d",Zc.fillRect(0,0,320,320);try{Zc.drawImage(qt,o,a,Math.min(c,qt.width-o),Math.min(l,qt.height-a),h,u,d,m)}catch{}}qt.addEventListener("pointerdown",i=>{try{qt.setPointerCapture(i.pointerId)}catch{}if(bn.set(i.pointerId,{x:i.clientX,y:i.clientY}),bn.size===2){let[e,t]=[...bn.values()];fr=Math.hypot(e.x-t.x,e.y-t.y),It=null,gr=null,In=null,Ho=null,Ju();return}if(!(bn.size>2)){if(!dt&&document.body.dataset.page!=="modelo"){let e=rx(i.clientX,i.clientY);if(e!==null){Kn(e,!0,!1),It=Xe[Ye[e].id],gr=i.pointerId,Qc={x:i.clientX,y:i.clientY},Ts={x:i.clientX,y:i.clientY},pr=!1;let t=Xo(It);el={x:t.x-i.clientX,y:t.y-i.clientY},_r=It.pos.clone(),pi=null,tl=0;let n=Dt.getWorldDirection(new C).negate();Oo.setFromNormalAndCoplanarPoint(n,It.pos),ax();return}}Yt=null,In={x:i.clientX,y:i.clientY},Ho=i.pointerId}});qt.addEventListener("pointermove",i=>{if(bn.has(i.pointerId)){if(bn.set(i.pointerId,{x:i.clientX,y:i.clientY}),bn.size===2){let[e,t]=[...bn.values()],n=Math.hypot(e.x-t.x,e.y-t.y);fr>0&&n>0&&(Rt=Lt.clamp(Rt*fr/n,2.2,14),An()),fr=n;return}if(It&&i.pointerId===gr){if(Ts&&Math.hypot(i.clientX-Ts.x,i.clientY-Ts.y)>90){Ts={x:i.clientX,y:i.clientY};return}Ts={x:i.clientX,y:i.clientY};let e=i.clientX+el.x,t=i.clientY+el.y,n=ox(e,t);n&&(!pr&&Math.hypot(i.clientX-Qc.x,i.clientY-Qc.y)>3&&(yr(),pr=!0),pr&&(_r.copy(n),It.pos.lerp(_r,.68),Cs(It.pos),nl(It),Dn(),gn()));return}if(In&&i.pointerId===Ho){if(Math.hypot(i.clientX-In.x,i.clientY-In.y)>90){In={x:i.clientX,y:i.clientY};return}En-=(i.clientX-In.x)*.009,Gi=Lt.clamp(Gi+(i.clientY-In.y)*.006,-.25,1.05),In={x:i.clientX,y:i.clientY},An()}}});function $u(i){let e=It&&i.pointerId===gr;e&&pr&&_r&&(It.pos.copy(_r),Vo(It)),bn.delete(i.pointerId),bn.size<2&&(fr=0),(e||bn.size<=1)&&(It=null,gr=null,In=null,Ho=null,Ju())}qt.addEventListener("pointerup",$u);qt.addEventListener("pointercancel",$u);
+ne("cleanBtn").onclick=()=>ko(!0);ne("showBtnsBtn").onclick=()=>ko(!1);ne("cleanPrev").onclick=()=>Kn(yt-1,!0,!0);ne("cleanNext").onclick=()=>Kn(yt+1,!0,!0);ll();function Cs(i){i.x=Lt.clamp(i.x,-1.15,1.15),i.y=Lt.clamp(i.y,.02,2.05),i.z=Lt.clamp(i.z,-.85,.85)}var bn=new Map,It=null,Oo=new vn,In=null,fr=0,gr=null,Ho=null,Qc=null,pr=!1,el={x:0,y:0},_r=null,Ts=null,tl=0,pi=null,hr=new wo;function Xo(i){let e=i.pos.clone().project(Dt);return{x:(e.x*.5+.5)*innerWidth,y:(-e.y*.5+.5)*innerHeight,behind:e.z>1}}function rx(i,e){let t=null,n=1e9;return Ye.forEach((s,r)=>{if(!jointActive(s))return;let o=Xo(Xe[s.id]);if(o.behind)return;let a=Math.hypot(o.x-i,o.y-e),c=r===yt?a*.68:a;a<78&&c<n&&(n=c,t=r)}),t}function ox(i,e){let t=new Ne(i/innerWidth*2-1,-(e/innerHeight)*2+1);if(hr.setFromCamera(t,Dt),gi&&Zt){let s=performance.now();if(s-tl>=18||!pi){tl=s;let r=hr.intersectObject(Zt,!1);if(r.length){let o=Zt.worldToLocal(r[0].point.clone());o.addScaledVector(hr.ray.direction,.032),Cs(o),pi=o;let a=Dt.getWorldDirection(new C).negate();return Oo.setFromNormalAndCoplanarPoint(a,o),o.clone()}pi=null}else if(pi){let r=new C;return hr.ray.intersectPlane(Oo,r)?(Cs(r),r):pi.clone()}}let n=new C;return hr.ray.intersectPlane(Oo,n)?(Cs(n),n):null}var xr=ne("loupe"),Zc=ne("loupeCanvas").getContext("2d");function ax(){ne("loupeLabel").textContent=Ye[yt].name,xr.classList.add("show")}function Ju(){xr.classList.remove("show")}function cx(){if(!It)return;let i=Xo(It),e=150,t=12;xr.style.left=(i.x<innerWidth/2?innerWidth-e-t:t)+"px";let n=ne("top").getBoundingClientRect();xr.style.top=(Vi?64:Math.max(n.bottom+8,Math.min(n.bottom+8,ne("bottom").getBoundingClientRect().top-e-8)))+"px",ne("loupeLabel").textContent=Ye[yt].name;let s=qt.width/innerWidth,r=132,o=(i.x-r/2)*s,a=(i.y-r/2)*s,c=r*s,l=r*s,h=0,u=0,d=320,m=320;o<0&&(h=-o/c*320,d=320-h,o=0),a<0&&(u=-a/l*320,m=320-u,a=0),o+c>qt.width&&(d=(qt.width-o)/c*320),a+l>qt.height&&(m=(qt.height-a)/l*320),Zc.fillStyle="#173a4d",Zc.fillRect(0,0,320,320);try{Zc.drawImage(qt,o,a,Math.min(c,qt.width-o),Math.min(l,qt.height-a),h,u,d,m)}catch{}}qt.addEventListener("pointerdown",i=>{try{qt.setPointerCapture(i.pointerId)}catch{}if(bn.set(i.pointerId,{x:i.clientX,y:i.clientY}),bn.size===2){let[e,t]=[...bn.values()];fr=Math.hypot(e.x-t.x,e.y-t.y),It=null,gr=null,In=null,Ho=null,Ju();return}if(!(bn.size>2)){if(!dt&&document.body.dataset.page!=="modelo"){let e=rx(i.clientX,i.clientY);if(e!==null){Kn(e,!0,!1),It=Xe[Ye[e].id],gr=i.pointerId,Qc={x:i.clientX,y:i.clientY},Ts={x:i.clientX,y:i.clientY},pr=!1;let t=Xo(It);el={x:t.x-i.clientX,y:t.y-i.clientY},_r=It.pos.clone(),pi=null,tl=0;let n=Dt.getWorldDirection(new C).negate();Oo.setFromNormalAndCoplanarPoint(n,It.pos),ax();return}}Yt=null,In={x:i.clientX,y:i.clientY},Ho=i.pointerId}});qt.addEventListener("pointermove",i=>{if(bn.has(i.pointerId)){if(bn.set(i.pointerId,{x:i.clientX,y:i.clientY}),bn.size===2){let[e,t]=[...bn.values()],n=Math.hypot(e.x-t.x,e.y-t.y);fr>0&&n>0&&(Rt=Lt.clamp(Rt*fr/n,2.2,14),An()),fr=n;return}if(It&&i.pointerId===gr){if(Ts&&Math.hypot(i.clientX-Ts.x,i.clientY-Ts.y)>90){Ts={x:i.clientX,y:i.clientY};return}Ts={x:i.clientX,y:i.clientY};let e=i.clientX+el.x,t=i.clientY+el.y,n=ox(e,t);n&&(!pr&&Math.hypot(i.clientX-Qc.x,i.clientY-Qc.y)>3&&(yr(),pr=!0),pr&&(_r.copy(n),It.pos.lerp(_r,.68),Cs(It.pos),nl(It),Dn(),gn()));return}if(In&&i.pointerId===Ho){if(Math.hypot(i.clientX-In.x,i.clientY-In.y)>90){In={x:i.clientX,y:i.clientY};return}En-=(i.clientX-In.x)*.009,Gi=Lt.clamp(Gi+(i.clientY-In.y)*.006,-.25,1.05),In={x:i.clientX,y:i.clientY},An()}}});function $u(i){let e=It&&i.pointerId===gr;e&&pr&&_r&&(It.pos.copy(_r),Vo(It)),bn.delete(i.pointerId),bn.size<2&&(fr=0),(e||bn.size<=1)&&(It=null,gr=null,In=null,Ho=null,Ju())}qt.addEventListener("pointerup",$u);qt.addEventListener("pointercancel",$u);
 /* v15: swipe vertical rapido limpa/mostra a tela sem conflitar com
    arrastar bolinha, girar o modelo ou pinca de zoom. */
 var swipeHintEl=ne("swipeHint"),swipeUsed=false,swipeTrack=null,swipePointers=new Set();
@@ -7473,7 +7547,7 @@ function dx(i){
   mr.scale.setScalar(Lt.clamp(1-p.jump*.45,.6,1));
   mr.material.opacity=.34*Lt.clamp(1-p.jump*.8,.45,1);
 }
-ne("testPageBtn").onclick=()=>{if(poseAnimating||tposeAnimating){vt("Espera a pose terminar ✋");return}if(!_i){vt("Espera a personagem carregar \u{1F438}");return}if(!dt&&!manualRequireWeights("testar"))return;if(!dt){testReturnClean=Vi,dt=!0,lx(),zu=performance.now()/1e3,clipState?playClipKind(kt&&!kt.imported?'walk':'bones'):0,document.body.classList.add("testing"),Vi||ko(!0,!0),ne("testPageBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>PARAR',ne("testPageBtn").classList.add("stop"),ne("cleanTestBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>PARAR',ne("cleanTestBtn").classList.add("stop")}else{let returnClean=testReturnClean;dt=!1,clipState&&(resetClipNodes(),clipState.group.visible=false,Zt&&(Zt.visible=true)),ux(),document.body.classList.remove("testing"),ne("testPageBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>TESTAR AGORA',ne("testPageBtn").classList.remove("stop"),ne("cleanTestBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>TESTAR',ne("cleanTestBtn").classList.remove("stop"),returnClean||ko(!1,!0),testReturnClean=null,vt("Volta a arrastar as bolinhas \u{1F9B4}")}gn(),Dn()};ne("cleanTestBtn").onclick=()=>ne("testPageBtn").click();function fx(){let i={};for(let t of Ye)i[t.id]=Xe[t.id].pos.toArray().map(n=>+n.toFixed(4));let e=kt.imported?kt.fileName:"embutido (modelo de exemplo)";return{jogo:"modelo de exemplo",editor:"puppet-frog-v76-manual",versao:79,modeloArquivo:e,modelo:{arquivo:e,importado:kt.imported,tamanhoBytes:kt.sizeBytes,triangulos:kt.triangles,veioComRig:kt.hasRig,orientacao:kt.orientation,rotacoesModelo:kt.rotations||0,decimado:!!kt.decimated,pesosOriginais:!!origFi,usandoPesosOriginais:!!(origFi&&useOrigWeights),coberturaPesosOriginais:+origCoverage.toFixed(3)},modo:"manual",juntasColocadas:[...manualPlaced],pesos:{calculados:manualBaseCalculated,pintados:manualPainted,doModelo:manualOriginalUsed},pintura:{verticesPintados:typeof paintMask!=='undefined'&&paintMask?paintMask.reduce((a,b)=>a+b,0):0},...poseSaveData(),studio:typeof studioSaveData==="function"?studioSaveData():null,juntasAntesTPose:tposeBase?(poseOriginalJoints||tposeAntesJoints):null,coordenadas:"modelo: p\xE9s y=0, centro x/z=0, frente +Z, E=esquerda da personagem",alturaModelo:gt?+(gt.max.y-gt.min.y).toFixed(4):null,juntas:i,salvoEm:new Date().toISOString()}}var Ps="";ne("saveBtn").onclick=()=>{if(dt)return;let i=fx();Ps=JSON.stringify(i,null,2);try{localStorage.setItem(Fu(),Ps)}catch{}ne("jsonOut").value=Ps,ne("saveModal").classList.remove("hidden")};ne("closeSave").onclick=()=>ne("saveModal").classList.add("hidden");ne("saveModal").addEventListener("pointerdown",i=>{i.target.id==="saveModal"&&ne("saveModal").classList.add("hidden")});ne("copyBtn").onclick=async()=>{let i=Ps||ne("jsonOut").value;try{await navigator.clipboard.writeText(i),vt("Copiado! Cola na conversa \u{1F4CB}")}catch{let t=ne("jsonOut");t.focus(),t.select(),t.setSelectionRange(0,i.length);let n=!1;try{n=document.execCommand("copy")}catch{}vt(n?"Copiado! Cola na conversa \u{1F4CB}":"Segura o texto e toca em Copiar \u{1F4CB}")}};ne("downloadBtn").onclick=()=>{try{let i=new Blob([Ps||ne("jsonOut").value],{type:"application/json"}),e=URL.createObjectURL(i),t=document.createElement("a");t.href=e,t.download=kt.imported?"ossos-"+kt.fileName.replace(/\.(glb|gltf)$/i,"").replace(/[^\w.-]+/g,"_")+".json":"ossos.json",document.body.appendChild(t),t.click(),t.remove(),setTimeout(()=>URL.revokeObjectURL(e),4e3),vt("Baixando ossos.json \u2B07")}catch{vt("N\xE3o consegui baixar; usa o COPIAR \u{1F4CB}")}};var px=new To;function mx(){if(!zi)return;let i=Math.min(1,(performance.now()-zi.start)/zi.dur),e=1-Math.pow(1-i,3);pn.lerpVectors(zi.from,zi.to,e),i>=1&&(zi=null),An()}function ju(){requestAnimationFrame(ju),Z_(),mx();let i=px.elapsedTime;dt&&_i?(clipState&&clipState.mode==='clip'?clipTick(performance.now()/1e3):dx(performance.now()/1e3-zu)):_i&&(Ls.position.y=Math.sin(i*2.1)*.012),Dn(),vr.render(mn,Dt),It&&cx()}
+ne("testPageBtn").onclick=()=>{if(poseAnimating||tposeAnimating){vt("Espera a pose terminar ✋");return}if(!_i){vt("Espera a personagem carregar \u{1F438}");return}if(!dt&&!manualRequireWeights("testar"))return;if(!dt){testReturnClean=Vi,dt=!0,lx(),zu=performance.now()/1e3,clipState?playClipKind(kt&&!kt.imported?'walk':'bones'):0,document.body.classList.add("testing"),Vi||ko(!0,!0),ne("testPageBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>PARAR',ne("testPageBtn").classList.add("stop"),ne("cleanTestBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>PARAR',ne("cleanTestBtn").classList.add("stop")}else{let returnClean=testReturnClean;dt=!1,clipState&&(resetClipNodes(),clipState.group.visible=false,Zt&&(Zt.visible=true)),ux(),document.body.classList.remove("testing"),ne("testPageBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>TESTAR AGORA',ne("testPageBtn").classList.remove("stop"),ne("cleanTestBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>TESTAR',ne("cleanTestBtn").classList.remove("stop"),returnClean||ko(!1,!0),testReturnClean=null,vt("Volta a arrastar as bolinhas \u{1F9B4}")}gn(),Dn()};ne("cleanTestBtn").onclick=()=>ne("testPageBtn").click();function fx(){let i={};for(let t of Ye)i[t.id]=Xe[t.id].pos.toArray().map(n=>+n.toFixed(4));let e=kt.imported?kt.fileName:"embutido (modelo de exemplo)";return{jogo:"modelo de exemplo",editor:"puppet-frog-v76-manual",versao:80,modeloArquivo:e,modelo:{arquivo:e,importado:kt.imported,tamanhoBytes:kt.sizeBytes,triangulos:kt.triangles,veioComRig:kt.hasRig,orientacao:kt.orientation,rotacoesModelo:kt.rotations||0,decimado:!!kt.decimated,pesosOriginais:!!origFi,usandoPesosOriginais:!!(origFi&&useOrigWeights),coberturaPesosOriginais:+origCoverage.toFixed(3)},modo:"manual",juntasColocadas:[...manualPlaced],pesos:{calculados:manualBaseCalculated,pintados:manualPainted,doModelo:manualOriginalUsed},pintura:{verticesPintados:typeof paintMask!=='undefined'&&paintMask?paintMask.reduce((a,b)=>a+b,0):0},...poseSaveData(),studio:typeof studioSaveData==="function"?studioSaveData():null,juntasAntesTPose:tposeBase?(poseOriginalJoints||tposeAntesJoints):null,coordenadas:"modelo: p\xE9s y=0, centro x/z=0, frente +Z, E=esquerda da personagem",alturaModelo:gt?+(gt.max.y-gt.min.y).toFixed(4):null,juntas:i,salvoEm:new Date().toISOString()}}var Ps="";ne("saveBtn").onclick=()=>{if(dt)return;let i=fx();Ps=JSON.stringify(i,null,2);try{localStorage.setItem(Fu(),Ps)}catch{}ne("jsonOut").value=Ps,ne("saveModal").classList.remove("hidden")};ne("closeSave").onclick=()=>ne("saveModal").classList.add("hidden");ne("saveModal").addEventListener("pointerdown",i=>{i.target.id==="saveModal"&&ne("saveModal").classList.add("hidden")});ne("copyBtn").onclick=async()=>{let i=Ps||ne("jsonOut").value;try{await navigator.clipboard.writeText(i),vt("Copiado! Cola na conversa \u{1F4CB}")}catch{let t=ne("jsonOut");t.focus(),t.select(),t.setSelectionRange(0,i.length);let n=!1;try{n=document.execCommand("copy")}catch{}vt(n?"Copiado! Cola na conversa \u{1F4CB}":"Segura o texto e toca em Copiar \u{1F4CB}")}};ne("downloadBtn").onclick=()=>{try{let i=new Blob([Ps||ne("jsonOut").value],{type:"application/json"}),e=URL.createObjectURL(i),t=document.createElement("a");t.href=e,t.download=kt.imported?"ossos-"+kt.fileName.replace(/\.(glb|gltf)$/i,"").replace(/[^\w.-]+/g,"_")+".json":"ossos.json",document.body.appendChild(t),t.click(),t.remove(),setTimeout(()=>URL.revokeObjectURL(e),4e3),vt("Baixando ossos.json \u2B07")}catch{vt("N\xE3o consegui baixar; usa o COPIAR \u{1F4CB}")}};var px=new To;function mx(){if(!zi)return;let i=Math.min(1,(performance.now()-zi.start)/zi.dur),e=1-Math.pow(1-i,3);pn.lerpVectors(zi.from,zi.to,e),i>=1&&(zi=null),An()}function ju(){requestAnimationFrame(ju),Z_(),mx();let i=px.elapsedTime;dt&&_i?(clipState&&clipState.mode==='clip'?clipTick(performance.now()/1e3):dx(performance.now()/1e3-zu)):_i&&(Ls.position.y=Math.sin(i*2.1)*.012),Dn(),vr.render(mn,Dt),It&&cx()}
 function decodeDataUri(uri){let m=/^data:([^;,]+)?(;base64)?,([\s\S]*)$/.exec(uri||"");if(!m)throw new Error("externo");let mime=m[1]||"application/octet-stream",bytes;if(m[2]){let bin=atob(m[3].replace(/\s/g,""));bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)}else bytes=new TextEncoder().encode(decodeURIComponent(m[3]));return{mime,bytes}}
 function parseGltfFile(buf){let json;try{json=JSON.parse(new TextDecoder().decode(buf))}catch{throw new Error("sem-json")}let bin=null,buffers=json.buffers||[];if(buffers.length){let b=buffers[0];if(b.uri&&b.uri.indexOf("data:")===0)bin=decodeDataUri(b.uri).bytes;else if(b.uri)throw new Error("externo");if(buffers.length>1&&buffers.some((x,i)=>i>0&&x.uri&&x.uri.indexOf("data:")!==0))throw new Error("externo")}if((json.bufferViews||[]).some(v=>(v.buffer||0)!==0))throw new Error("externo");return{json,bin}}
 function estimateTriangles(json){let total=0;for(let mesh of json.meshes||[])for(let prim of mesh.primitives||[]){let acc=prim.indices!==void 0?(json.accessors||[])[prim.indices]:(json.accessors||[])[prim.attributes&&prim.attributes.POSITION];if(acc&&acc.count)total+=Math.floor(acc.count/3)}return total}
@@ -7721,7 +7795,7 @@ function buildExportAnimations(mode,addAccessor){
   return ours;
 }
 
-function buildExportGLB(mode){if(!Zt||!fn)throw new Error("sem-modelo");lx();let geo=Zt.geometry,count=fn.length/3,chunks=[],views=[],accessors=[],offset=0;function addChunk(bytes){let pad=(4-bytes.length%4)%4,view=views.length;views.push({buffer:0,byteOffset:offset,byteLength:bytes.length});chunks.push(bytes);if(pad)chunks.push(new Uint8Array(pad));offset+=bytes.length+pad;return view}function addAccessor(data,type,componentType,min,max){let bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength),view=addChunk(bytes),acc={bufferView:view,componentType:componentType,count:data.length/({SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[type]),type:type};if(min)acc.min=min;if(max)acc.max=max;accessors.push(acc);return accessors.length-1}let min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];for(let i=0;i<count;i++)for(let k=0;k<3;k++){let v=fn[i*3+k];if(v<min[k])min[k]=v;if(v>max[k])max[k]=v}let attrs={POSITION:addAccessor(new Float32Array(fn),"VEC3",5126,min,max)};if(geo.attributes.normal)attrs.NORMAL=addAccessor(new Float32Array(geo.attributes.normal.array),"VEC3",5126);if(geo.attributes.uv)attrs.TEXCOORD_0=addAccessor(new Float32Array(geo.attributes.uv.array),"VEC2",5126);if(geo.attributes.color)attrs.COLOR_0=addAccessor(new Float32Array(geo.attributes.color.array),geo.attributes.color.itemSize===4?"VEC4":"VEC3",5126);let actJ=activeJoints(),idxMap={};actJ.forEach((j,i)=>idxMap[Ye.indexOf(j)]=i);let joints=new Uint8Array(count*4),weights=new Float32Array(count*4);for(let i=0;i<count;i++){let sum=0;for(let k=0;k<4;k++){joints[i*4+k]=idxMap[ki[i*4+k]]||0;weights[i*4+k]=fi[i*4+k]||0;sum+=weights[i*4+k]}if(sum<=0){joints[i*4]=0;weights[i*4]=1}else for(let k=0;k<4;k++){weights[i*4+k]/=sum;if(!weights[i*4+k])joints[i*4+k]=0}}attrs.JOINTS_0=addAccessor(joints,"VEC4",5121);attrs.WEIGHTS_0=addAccessor(weights,"VEC4",5126);let indexData=geo.index?new Uint32Array(geo.index.array):new Uint32Array(Array.from({length:count},(_,i)=>i));let indexAcc=addAccessor(indexData,"SCALAR",5125);let ibm=new Float32Array(actJ.length*16);actJ.forEach((j,i)=>{let p=Xe[j.id].pos,o=i*16;ibm[o]=1;ibm[o+5]=1;ibm[o+10]=1;ibm[o+15]=1;ibm[o+12]=-p.x;ibm[o+13]=-p.y;ibm[o+14]=-p.z});let ibmAcc=addAccessor(ibm,"MAT4",5126);let imageView=null,imageMime=null;if(kt.textureData&&geo.attributes.uv){try{let dec=decodeDataUri(kt.textureData);if(/^image\/(jpeg|png|webp)$/.test(dec.mime)){imageView=addChunk(dec.bytes);imageMime=dec.mime}}catch{}}let nodes=[{name:(kt.fileName||"modelo-exemplo").replace(/\.(glb|gltf)$/i,""),mesh:0,skin:0}];actJ.forEach((j,i)=>{let p=Xe[j.id].pos,parent=j.parent?Xe[j.parent].pos:null,node={name:j.id,translation:parent?[p.x-parent.x,p.y-parent.y,p.z-parent.z]:[p.x,p.y,p.z]};let children=actJ.map((c,ci)=>c.parent===j.id?ci+1:-1).filter(x=>x>0);if(children.length)node.children=children;nodes.push(node)});let material={name:"material",pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.85},doubleSided:true};if(imageView!==null)material.pbrMetallicRoughness.baseColorTexture={index:0};else if(!geo.attributes.color)material.pbrMetallicRoughness.baseColorFactor=[.56,.72,.58,1];let animations=buildExportAnimations(mode,addAccessor);let json={asset:{version:"2.0",generator:"Puppet Frog v79 MANUAL"},scene:0,scenes:[{nodes:[0,1]}],nodes:nodes,meshes:[{name:"modelo",primitives:[{attributes:attrs,indices:indexAcc,material:0,mode:4}]}],skins:[{name:"esqueleto",joints:actJ.map((_,i)=>i+1),inverseBindMatrices:ibmAcc,skeleton:1}],...(animations.length?{animations:animations}:{}),materials:[material],accessors:accessors,bufferViews:views,buffers:[{byteLength:offset}]};if(imageView!==null){json.images=[{bufferView:imageView,mimeType:imageMime,name:"textura"}];json.samplers=[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}];json.textures=[{sampler:0,source:0}]}let bin=new Uint8Array(offset),at=0;for(let c of chunks){bin.set(c,at);at+=c.length}return Q_(json,bin)}
+function buildExportGLB(mode){if(!Zt||!fn)throw new Error("sem-modelo");lx();let geo=Zt.geometry,count=fn.length/3,chunks=[],views=[],accessors=[],offset=0;function addChunk(bytes){let pad=(4-bytes.length%4)%4,view=views.length;views.push({buffer:0,byteOffset:offset,byteLength:bytes.length});chunks.push(bytes);if(pad)chunks.push(new Uint8Array(pad));offset+=bytes.length+pad;return view}function addAccessor(data,type,componentType,min,max){let bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength),view=addChunk(bytes),acc={bufferView:view,componentType:componentType,count:data.length/({SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[type]),type:type};if(min)acc.min=min;if(max)acc.max=max;accessors.push(acc);return accessors.length-1}let min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];for(let i=0;i<count;i++)for(let k=0;k<3;k++){let v=fn[i*3+k];if(v<min[k])min[k]=v;if(v>max[k])max[k]=v}let attrs={POSITION:addAccessor(new Float32Array(fn),"VEC3",5126,min,max)};if(geo.attributes.normal)attrs.NORMAL=addAccessor(new Float32Array(geo.attributes.normal.array),"VEC3",5126);if(geo.attributes.uv)attrs.TEXCOORD_0=addAccessor(new Float32Array(geo.attributes.uv.array),"VEC2",5126);if(geo.attributes.color)attrs.COLOR_0=addAccessor(new Float32Array(geo.attributes.color.array),geo.attributes.color.itemSize===4?"VEC4":"VEC3",5126);let actJ=activeJoints(),idxMap={};actJ.forEach((j,i)=>idxMap[Ye.indexOf(j)]=i);let joints=new Uint8Array(count*4),weights=new Float32Array(count*4);for(let i=0;i<count;i++){let sum=0;for(let k=0;k<4;k++){joints[i*4+k]=idxMap[ki[i*4+k]]||0;weights[i*4+k]=fi[i*4+k]||0;sum+=weights[i*4+k]}if(sum<=0){joints[i*4]=0;weights[i*4]=1}else for(let k=0;k<4;k++){weights[i*4+k]/=sum;if(!weights[i*4+k])joints[i*4+k]=0}}attrs.JOINTS_0=addAccessor(joints,"VEC4",5121);attrs.WEIGHTS_0=addAccessor(weights,"VEC4",5126);let indexData=geo.index?new Uint32Array(geo.index.array):new Uint32Array(Array.from({length:count},(_,i)=>i));let indexAcc=addAccessor(indexData,"SCALAR",5125);let ibm=new Float32Array(actJ.length*16);actJ.forEach((j,i)=>{let p=Xe[j.id].pos,o=i*16;ibm[o]=1;ibm[o+5]=1;ibm[o+10]=1;ibm[o+15]=1;ibm[o+12]=-p.x;ibm[o+13]=-p.y;ibm[o+14]=-p.z});let ibmAcc=addAccessor(ibm,"MAT4",5126);let imageView=null,imageMime=null;if(kt.textureData&&geo.attributes.uv){try{let dec=decodeDataUri(kt.textureData);if(/^image\/(jpeg|png|webp)$/.test(dec.mime)){imageView=addChunk(dec.bytes);imageMime=dec.mime}}catch{}}let nodes=[{name:(kt.fileName||"modelo-exemplo").replace(/\.(glb|gltf)$/i,""),mesh:0,skin:0}];actJ.forEach((j,i)=>{let p=Xe[j.id].pos,parent=j.parent?Xe[j.parent].pos:null,node={name:j.id,translation:parent?[p.x-parent.x,p.y-parent.y,p.z-parent.z]:[p.x,p.y,p.z]};let children=actJ.map((c,ci)=>c.parent===j.id?ci+1:-1).filter(x=>x>0);if(children.length)node.children=children;nodes.push(node)});let material={name:"material",pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.85},doubleSided:true};if(imageView!==null)material.pbrMetallicRoughness.baseColorTexture={index:0};else if(!geo.attributes.color)material.pbrMetallicRoughness.baseColorFactor=[.56,.72,.58,1];let animations=buildExportAnimations(mode,addAccessor);let json={asset:{version:"2.0",generator:"Puppet Frog v80 MANUAL"},scene:0,scenes:[{nodes:[0,1]}],nodes:nodes,meshes:[{name:"modelo",primitives:[{attributes:attrs,indices:indexAcc,material:0,mode:4}]}],skins:[{name:"esqueleto",joints:actJ.map((_,i)=>i+1),inverseBindMatrices:ibmAcc,skeleton:1}],...(animations.length?{animations:animations}:{}),materials:[material],accessors:accessors,bufferViews:views,buffers:[{byteLength:offset}]};if(imageView!==null){json.images=[{bufferView:imageView,mimeType:imageMime,name:"textura"}];json.samplers=[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}];json.textures=[{sampler:0,source:0}]}let bin=new Uint8Array(offset),at=0;for(let c of chunks){bin.set(c,at);at+=c.length}return Q_(json,bin)}
 function doExportGLB(mode){
   try{
     let buf=buildExportGLB(mode),
@@ -8336,7 +8410,8 @@ Bu();Kn(0);K_();ju();
    editaveis, varias animacoes nomeadas, projeto salvo no aparelho
    e export GLB com todas as animacoes do estudio. */
 var studio={anims:[],cur:0,selKey:-1,time:0,playing:false,speed:1,
-  pose:null,rootY:0,lastTs:0,raf:0,saveTimer:0};
+  pose:null,rootY:0,lastTs:0,raf:0,saveTimer:0,onion:true};
+var studioGhost=null,studioGhostSig="",studioGhostPrevT=null,studioOnionBusy=false;
 var STUDIO_LS="puppet-frog-studio-v33";
 function studioIdentity(){let o={};Ye.forEach(j=>o[j.id]=new tn());return o;}
 function studioClonePose(p){let o={};Ye.forEach(j=>o[j.id]=(p&&p[j.id]?p[j.id]:new tn()).clone());return o;}
@@ -8429,6 +8504,74 @@ function studioApply(pose,rootY){
   let slider=ne("studioRootY");
   if(slider&&document.activeElement!==slider)
     slider.value=Math.round(Lt.clamp(studio.rootY,-.2,.6)*100);
+  studioOnionUpdate();
+}
+/* v80: fantasma (onion skin) do quadro anterior, sem pesar por quadro:
+   so recalcula quando o quadro anterior muda. */
+function studioOnionPrev(){
+  let anim=studioCur();if(!anim||anim.keys.length<2)return null;
+  if(studio.selKey>0)return anim.keys[studio.selKey-1];
+  let prev=null;
+  for(let k of anim.keys)if(k.t<studio.time-.02)prev=k;
+  if(!prev&&anim.loop)prev=anim.keys[anim.keys.length-1];
+  return prev;
+}
+function studioOnionSet(on){
+  studio.onion=!!on;studioGhostSig="";
+  let b=ne("studioOnionBtn");if(b)b.classList.toggle("on",studio.onion);
+  studioOnionUpdate(true);
+  return studio.onion;
+}
+function studioOnionUpdate(force){
+  if(studioOnionBusy)return;
+  let prev=studio.onion?studioOnionPrev():null;
+  let show=!!(prev&&Zt&&fn&&document.body.dataset.page==="animar");
+  if(!show){if(studioGhost)studioGhost.visible=false;studioGhostPrevT=null;return;}
+  let sig=studio.cur+"|"+prev.t+"|"+JSON.stringify(prev.rot).length+"|"+(prev.rootY||0)+"|"+Zt.geometry.attributes.position.count;
+  if(!force&&sig===studioGhostSig&&studioGhost){
+    studioGhost.visible=true;studioGhostPrevT=prev.t;return;
+  }
+  studioOnionBusy=true;
+  try{
+    if(!studioGhost||studioGhost.geometry.attributes.position.count!==Zt.geometry.attributes.position.count){
+      if(studioGhost){Ls.remove(studioGhost);studioGhost.geometry.dispose();studioGhost.material.dispose();}
+      let g=new xt();
+      g.setAttribute("position",new $e(new Float32Array(Zt.geometry.attributes.position.array),3));
+      if(Zt.geometry.index)g.setIndex(Zt.geometry.index);
+      studioGhost=new ct(g,new zt({color:0x0ea5c6,transparent:!0,opacity:.30,depthWrite:!1,side:Pt}));
+      studioGhost.renderOrder=5;studioGhost.frustumCulled=!1;Ls.add(studioGhost);
+    }
+    hx(tposeRotMap(studioRotToPose(prev.rot),1),prev.rootY||0);
+    studioGhost.geometry.attributes.position.array.set(Zt.geometry.attributes.position.array);
+    studioGhost.geometry.attributes.position.needsUpdate=!0;
+    hx(tposeRotMap(studio.pose||studioIdentity(),1),studio.rootY);
+    studioGhost.visible=true;studioGhostSig=sig;studioGhostPrevT=prev.t;
+  }finally{studioOnionBusy=false;}
+}
+function studioOnionInfo(){
+  return{on:!!studio.onion,visible:!!(studioGhost&&studioGhost.visible),prevT:studioGhostPrevT};
+}
+/* v80: espelhar a animacao (troca E<->D, inverte Y/Z do quaternion) */
+function studioMirror(){
+  let anim=studioCur();if(!anim)return false;
+  let swap=id=>/E$/.test(id)?id.slice(0,-1)+"D":/D$/.test(id)?id.slice(0,-1)+"E":id;
+  if(anim.keys.length){
+    anim.keys.forEach(k=>{
+      let out={};
+      Ye.forEach(j=>{let q=k.rot&&k.rot[j.id]||[0,0,0,1];
+        out[swap(j.id)]=[q[0],-q[1],-q[2],q[3]];});
+      k.rot=out;
+    });
+    studioGhostSig="";studioRender();studioApplyTime();studioSave();
+    vt("Animação espelhada 🪞");
+  }else{
+    let src=studio.pose||studioIdentity(),out=studioIdentity();
+    Ye.forEach(j=>{let q=src[j.id]||new tn();
+      out[swap(j.id)].set(q.x,-q.y,-q.z,q.w);});
+    studioApply(out,studio.rootY);
+    vt("Pose espelhada 🪞");
+  }
+  return true;
 }
 function studioApplyTime(){
   let anim=studioCur();if(!anim)return;
@@ -8466,6 +8609,11 @@ function studioRender(){
   ne("studioPlayBtn").textContent=studio.playing?"⏸":"▶";
   ne("studioDupKeyBtn").disabled=studio.selKey<0;
   ne("studioDelKeyBtn").disabled=studio.selKey<0;
+  document.querySelectorAll(".studioLibBtn[data-lib]").forEach(b=>{
+    b.classList.toggle("on",!!anim&&b.textContent.trim().toUpperCase()===String(anim.name||"").toUpperCase());
+  });
+  let ob=ne("studioOnionBtn");if(ob)ob.classList.toggle("on",!!studio.onion);
+  let sb=ne("studioSpeedBtn");if(sb)sb.textContent="VELOCIDADE "+studio.speed+"×";
 }
 function studioRenderTime(){
   let anim=studioCur();if(!anim)return;
@@ -8650,6 +8798,80 @@ function studioLibraryPose(kind){
       {t:.48,rootY:.02,rot:slash},{t:.68,rootY:0,rot:hold},
       {t:.95,rootY:0,rot:idle}])};
   }
+
+  if(kind==="dancar"){
+    let dur=1.6;
+    return{name:"Dançar",dur:dur,loop:true,keys:studioKeysFromFn(dur,12,t=>{
+      let ph=t/dur*Math.PI*2,o=Math.sin(ph),c=Math.cos(ph);
+      let rot={quadril:[.06,o*.28,o*.16],peito:[.08,-o*.22,o*.12],cabeca:[0,o*.3,o*.18],
+        ombroE:[-.4+o*.7,0,-rest+1.9],cotoveloE:[-.7-c*.6,0,.5],maoE:[0,0,o*.5],
+        ombroD:[-.4-o*.7,0,rest-1.9],cotoveloD:[-.7+c*.6,0,-.5],maoD:[0,0,-o*.5],
+        pernaE:[-.25-Math.max(0,o)*.55,0,.06],joelhoE:[.35+Math.max(0,c)*.7,0,0],peE:[.2,0,0],
+        pernaD:[-.25-Math.max(0,-o)*.55,0,-.06],joelhoD:[.35+Math.max(0,-c)*.7,0,0],peD:[.2,0,0]};
+      return{rot:rot,rootY:.02+.07*Math.abs(Math.sin(ph))};
+    })};
+  }
+  if(kind==="girar"){
+    let dur=1.4;
+    return{name:"Girar",dur:dur,loop:true,keys:studioKeysFromFn(dur,16,t=>{
+      let ph=t/dur*Math.PI*2,lift=Math.sin(ph);
+      let rot={quadril:[0,ph,0],peito:[.05,0,.05],cabeca:[0,0,.08],
+        ombroE:[0,0,-rest+1.55],cotoveloE:[-.25,0,.25],maoE:[0,0,.2],
+        ombroD:[0,0,rest-1.55],cotoveloD:[-.25,0,-.25],maoD:[0,0,-.2],
+        pernaE:[-.15,0,.04],joelhoE:[.3,0,0],peE:[.35,0,0],
+        pernaD:[.35,0,-.04],joelhoD:[.9,0,0],peD:[.5,0,0]};
+      return{rot:rot,rootY:.03+.05*Math.abs(lift)};
+    })};
+  }
+  if(kind==="chutar"){
+    let idle=procPose("idle",0).rot;
+    let wind={quadril:[.1,-.25,0],peito:[.12,-.35,0],cabeca:[0,.2,0],
+      ombroE:[-.8,0,-rest*.7],cotoveloE:[-.5,0,.2],maoE:[-.15,0,0],
+      ombroD:[.7,0,rest*.7],cotoveloD:[-.6,0,-.2],maoD:[-.15,0,0],
+      pernaE:[.05,0,.03],joelhoE:[.18,0,0],peE:[0,0,0],
+      pernaD:[.75,0,-.04],joelhoD:[1.5,0,0],peD:[.6,0,0]};
+    let kick={quadril:[-.18,.3,0],peito:[-.22,.4,0],cabeca:[.1,-.25,0],
+      ombroE:[.85,0,-rest*.8],cotoveloE:[-.4,0,.25],maoE:[-.2,0,0],
+      ombroD:[-.9,0,rest*.8],cotoveloD:[-.35,0,-.25],maoD:[-.2,0,0],
+      pernaE:[.12,0,.03],joelhoE:[.22,0,0],peE:[.05,0,0],
+      pernaD:[-1.65,0,-.05],joelhoD:[.08,0,0],peD:[-.35,0,0]};
+    let hold=JSON.parse(JSON.stringify(kick));
+    hold.pernaD=[-1.45,0,-.05];hold.joelhoD=[.3,0,0];
+    return{name:"Chutar",dur:1.05,loop:false,keys:studioKeysFromPoses([
+      {t:0,rootY:0,rot:idle},{t:.32,rootY:-.04,rot:wind},
+      {t:.52,rootY:.03,rot:kick},{t:.72,rootY:.02,rot:hold},
+      {t:1.05,rootY:0,rot:idle}])};
+  }
+  if(kind==="sentar"){
+    let idle=procPose("idle",0).rot;
+    let sit={quadril:[.14,0,0],peito:[.1,0,0],cabeca:[-.06,0,.05],
+      ombroE:[-.55,0,-rest*.85],cotoveloE:[-.35,0,.15],maoE:[-.1,0,0],
+      ombroD:[-.55,0,rest*.85],cotoveloD:[-.35,0,-.15],maoD:[-.1,0,0],
+      pernaE:[-1.45,0,.05],joelhoE:[1.42,0,0],peE:[.05,0,0],
+      pernaD:[-1.45,0,-.05],joelhoD:[1.42,0,0],peD:[.05,0,0]};
+    let sway=JSON.parse(JSON.stringify(sit));
+    sway.peito=[.12,.14,.06];sway.cabeca=[-.04,.18,.1];
+    sway.peE=[.35,0,0];sway.peD=[-.15,0,0];
+    return{name:"Sentar",dur:2.2,loop:true,keys:studioKeysFromPoses([
+      {t:0,rootY:0,rot:idle},{t:.55,rootY:-.30,rot:sit},
+      {t:1.15,rootY:-.30,rot:sway},{t:1.7,rootY:-.30,rot:sit},
+      {t:2.2,rootY:0,rot:idle}])};
+  }
+  if(kind==="deitar"){
+    let idle=procPose("idle",0).rot;
+    let lie={quadril:[1.42,0,.04],peito:[-.12,0,-.03],cabeca:[-.35,0,.08],
+      ombroE:[.25,0,-rest+1.75],cotoveloE:[-.35,0,.4],maoE:[0,0,.25],
+      ombroD:[.25,0,rest-1.75],cotoveloD:[-.35,0,-.4],maoD:[0,0,-.25],
+      pernaE:[-.08,0,.07],joelhoE:[.22,0,0],peE:[.45,0,0],
+      pernaD:[.06,0,-.07],joelhoD:[.35,0,0],peD:[.5,0,0]};
+    let breathe=JSON.parse(JSON.stringify(lie));
+    breathe.peito=[-.2,0,-.03];breathe.cabeca=[-.3,0,.12];
+    breathe.cotoveloE=[-.55,0,.5];breathe.cotoveloD=[-.2,0,-.3];
+    return{name:"Deitar",dur:2.6,loop:true,keys:studioKeysFromPoses([
+      {t:0,rootY:0,rot:idle},{t:.7,rootY:-.38,rot:lie},
+      {t:1.45,rootY:-.37,rot:breathe},{t:2.05,rootY:-.38,rot:lie},
+      {t:2.6,rootY:0,rot:idle}])};
+  }
   return null;
 }
 function studioLibrary(kind){
@@ -8696,7 +8918,7 @@ function studioState(){
   return{anims:studio.anims.map(a=>({name:a.name,dur:a.dur,loop:a.loop,
       keys:a.keys.map(k=>k.t)})),
     cur:studio.cur,selKey:studio.selKey,time:studio.time,
-    playing:studio.playing,speed:studio.speed,
+    playing:studio.playing,speed:studio.speed,onion:!!studio.onion,
     pose:studio.pose?studioPoseToRot(studio.pose):null,rootY:studio.rootY};
 }
 /* Posar arrastando dentro do estudio (IK como no POSAR). */
@@ -8938,7 +9160,16 @@ ne("studioLoopBtn").onclick=()=>{
   anim.loop=!anim.loop;studioRender();studioSave();
   vt(anim.loop?"Loop ligado 🔁":"Loop desligado");
 };
-ne("studioSpeed").onchange=e=>{studio.speed=+e.target.value||1;};
+ne("studioSpeed").onchange=e=>{studio.speed=+e.target.value||1;studioRender();};
+ne("studioOnionBtn").onclick=()=>{studioOnionSet(!studio.onion);
+  vt(studio.onion?"Fantasma ligado 👻 quadro anterior aparece":"Fantasma desligado");};
+ne("studioMirrorBtn").onclick=()=>studioMirror();
+ne("studioSpeedBtn").onclick=()=>{
+  let opts=[.5,1,1.5,2],i=opts.indexOf(studio.speed);
+  studio.speed=opts[(i+1)%opts.length];
+  ne("studioSpeed").value=String(studio.speed);
+  studioRender();vt("Velocidade "+studio.speed+"× ⏩");
+};
 ne("studioRecordBtn").onclick=()=>studioRecordKey();
 ne("studioDupKeyBtn").onclick=()=>{
   let anim=studioCur();
@@ -9092,7 +9323,7 @@ ne("ps2Btn").onclick=function(){ps2Set(!ps2Mode);};ps2Apply();
      {h:'Pose sem medo',art:'i-rotate',text:'Arrasta o tronco pra inclinar o corpo e a cabeça pra olhar pros lados. Se bagunçar, DESFAZER volta e POSE NEUTRA deixa tudo retinho de novo.',tip:'A pose que você faz aqui é a mesma que o ANIMAR grava.'}]},
    {id:'animar',icon:'i-film',title:'Animar',pages:[
      {h:'Quadro a quadro',art:'keys',text:'Animar é posar, gravar, posar de novo, gravar de novo. Arrasta a personagem pra primeira pose e aperta GRAVAR QUADRO; muda a pose, grava outro, e o editor liga os quadros.',tip:'Começa com 3 ou 4 quadros: já dá pra ver o movimento.'},
-     {h:'Linha do tempo',art:'i-film',text:'Arrasta o marcador pra navegar pelos quadros, toca num quadro pra editar, e usa a biblioteca pronta — ANDAR, CORRER, PULAR e mais — como ponto de partida.',tip:'Na tela limpa do ANIMAR fica só tocar, gravar e velocidade.'}]},
+     {h:'Linha do tempo',art:'i-film',text:'Arrasta o marcador pra navegar pelos quadros, toca num quadro pra editar, e usa a biblioteca pronta — ANDAR, DANÇAR, GIRAR, CHUTAR e mais — como ponto de partida.',tip:'Na tela limpa do ANIMAR fica só tocar, gravar e velocidade.'}]},
    {id:'testar',icon:'i-play',title:'Testar e exportar',pages:[
      {h:'Vê andando',art:'i-walk',text:'TESTAR mostra a personagem se mexendo com os teus ossos: andar, pular, parado. É aqui que você descobre se um peso tá puxando errado ou uma junta ficou fora do lugar.',tip:'Achou um problema? Volta, ajusta e testa de novo. É esse o ciclo.'},
      {h:'Baixa o GLB',art:'i-download',text:'EXPORTAR baixa o modelo com ossos, pesos e textura num arquivo GLB só, pronto pra Unity, Godot ou onde teu jogo morar. Você escolhe quais animações vão junto.',tip:'Dá pra exportar com as tuas animações, as prontas ou nenhuma.'}]},
@@ -9989,8 +10220,13 @@ ne("ps2Btn").onclick=function(){ps2Set(!ps2Mode);};ps2Apply();
 })();
 
 
-window.__editor={studio:{state:()=>studioState(),record:()=>studioRecordKey(),library:k=>studioLibrary(k),play:()=>studioPlay(),pause:()=>studioPause(),newAnim:()=>studioNewAnimation(),setTime:t=>studioSetTime(t),selectKey:i=>studioSelectKey(i),rotateJoint:(id,x,y,z)=>studioRotateJoint(id,x,y,z),selectAnim:i=>studioSelectAnim(i),touchInfo:()=>({dragJoint:studioDrag&&!studioDrag.orbit?studioDrag.jointId:null,label:ne("animJointLabel")?ne("animJointLabel").textContent:"",labelVisible:!!(ne("animJointLabel")&&ne("animJointLabel").classList.contains("show")),loupe:!!(document.getElementById("loupe")&&document.getElementById("loupe").classList.contains("show")),scrubbing:ne("studioTrackWrap").classList.contains("scrubbing")})},paintInfo:()=>paintInfo(),paintAt:(x,y)=>paintStrokeAt(x,y),setPaintJoint:i=>paintSelect(i),smoothPaint:()=>paintSmooth(),undoPaint:()=>paintUndo(),resetPaint:()=>paintReset(),setPaintMode:m=>paintSetMode(m),get activeJointCount(){return activeJoints().length},get ps2(){return ps2Info()},setPS2:on=>ps2Set(on),
-get yaw(){return En},get pitch(){return Gi},get view(){return Xu()},turnLeft:()=>Fo(45),turnRight:()=>Fo(-45),goFront:()=>Rs(0,"frente"),goSide:()=>Rs(Math.PI/2,"lado esquerdo"),goBack:()=>Rs(Math.PI,"costas"),get model(){return Object.assign({},kt)},get clips(){return clipState?clipState.clips.map(c=>c.name+':'+c.kind):[]},get testMode(){return dt?(clipState?clipState.mode:'bones'):'off'},get joints(){let o={};for(let j of Ye)o[j.id]=Xe[j.id].pos.toArray();return o},playClip:k=>playClipKind(k),get importing(){return dr},status:()=>ne("modelStatus").textContent,modelName:()=>ne("modelName").textContent,get ready(){return _i},get texLoaded(){return window.__texLoaded},get testing(){return dt},get selected(){return Ye[yt].id},joints:()=>Object.fromEntries(Ye.map(i=>[i.id,Xe[i.id].pos.toArray()])),bounds:()=>gt?{min:gt.min.toArray(),max:gt.max.toArray()}:null,select:i=>{let e=Ye.findIndex(t=>t.id===i);e>=0&&Kn(e)},screenPos:i=>Xo(Xe[i]),setJoint:(i,e)=>{Xe[i].pos.fromArray(e),Vo(Xe[i])},get mirror(){return mi},get snap(){return gi},get clean(){return Vi},get bonesVisible(){return Is.visible},get loupeVisible(){return xr.classList.contains("show")},get dragging(){return!!It},lastSnap:()=>pi?pi.toArray():null,setMirror:i=>{mi!==!!i&&ne("mirrorBtn").click()},setSnap:i=>{gi!==!!i&&ne("snapBtn").click()},fineMove:i=>zo(i,!0),enterClean:()=>ko(!0),exitClean:()=>ko(!1),
+window.__editor={studio:{state:()=>studioState(),record:()=>studioRecordKey(),library:k=>studioLibrary(k),mirror:()=>studioMirror(),onion:on=>studioOnionSet(on),onionInfo:()=>studioOnionInfo(),play:()=>studioPlay(),pause:()=>studioPause(),newAnim:()=>studioNewAnimation(),setTime:t=>studioSetTime(t),selectKey:i=>studioSelectKey(i),rotateJoint:(id,x,y,z)=>studioRotateJoint(id,x,y,z),selectAnim:i=>studioSelectAnim(i),touchInfo:()=>({dragJoint:studioDrag&&!studioDrag.orbit?studioDrag.jointId:null,label:ne("animJointLabel")?ne("animJointLabel").textContent:"",labelVisible:!!(ne("animJointLabel")&&ne("animJointLabel").classList.contains("show")),loupe:!!(document.getElementById("loupe")&&document.getElementById("loupe").classList.contains("show")),scrubbing:ne("studioTrackWrap").classList.contains("scrubbing")})},paintInfo:()=>paintInfo(),paintAt:(x,y)=>paintStrokeAt(x,y),setPaintJoint:i=>paintSelect(i),smoothPaint:()=>paintSmooth(),undoPaint:()=>paintUndo(),resetPaint:()=>paintReset(),setPaintMode:m=>paintSetMode(m),get activeJointCount(){return activeJoints().length},get ps2(){return ps2Info()},setPS2:on=>ps2Set(on),
+get yaw(){return En},get pitch(){return Gi},get view(){return Xu()},turnLeft:()=>Fo(45),turnRight:()=>Fo(-45),goFront:()=>Rs(0,"frente"),goSide:()=>Rs(Math.PI/2,"lado esquerdo"),goBack:()=>Rs(Math.PI,"costas"),get model(){return Object.assign({},kt)},get clips(){return clipState?clipState.clips.map(c=>c.name+':'+c.kind):[]},get testMode(){return dt?(clipState?clipState.mode:'bones'):'off'},get joints(){let o={};for(let j of Ye)o[j.id]=Xe[j.id].pos.toArray();return o},playClip:k=>playClipKind(k),get importing(){return dr},status:()=>ne("modelStatus").textContent,modelName:()=>ne("modelName").textContent,get ready(){return _i},get texLoaded(){return window.__texLoaded},get testing(){return dt},get selected(){return Ye[yt].id},joints:()=>Object.fromEntries(Ye.map(i=>[i.id,Xe[i.id].pos.toArray()])),bounds:()=>gt?{min:gt.min.toArray(),max:gt.max.toArray()}:null,select:i=>{let e=Ye.findIndex(t=>t.id===i);e>=0&&Kn(e)},screenPos:i=>Xo(Xe[i]),setJoint:(i,e)=>{Xe[i].pos.fromArray(e),Vo(Xe[i])},get mirror(){return mi},get snap(){return gi},get clean(){return Vi},get bonesVisible(){return Is.visible},bonesInfo:()=>({capsules:boneCapsules.length,
+  capsuleVisible:boneCapsules.filter(b=>b.mesh.visible).length,
+  rings:Ye.filter(j=>Xe[j.id].ring).length,
+  colors:{E:boneSideColor("maoE"),D:boneSideColor("maoD"),C:boneSideColor("peito")},
+  label:ne("animJointLabel")?ne("animJointLabel").textContent:"",
+  labelVisible:!!(ne("animJointLabel")&&ne("animJointLabel").classList.contains("show"))}),get loupeVisible(){return xr.classList.contains("show")},get dragging(){return!!It},lastSnap:()=>pi?pi.toArray():null,setMirror:i=>{mi!==!!i&&ne("mirrorBtn").click()},setSnap:i=>{gi!==!!i&&ne("snapBtn").click()},fineMove:i=>zo(i,!0),enterClean:()=>ko(!0),exitClean:()=>ko(!1),
 cleanZoomEnter:()=>limpaZoomEnter(),cleanZoomExit:()=>limpaZoomExit(),get swipeUsed(){return swipeUsed},get swipeHintVisible(){return !!swipeHintEl&&swipeHintEl.classList.contains("show")},test:()=>{dt||ne("testPageBtn").click()},stop:()=>{dt&&ne("testPageBtn").click()},save:()=>(ne("saveBtn").click(),Ps),rotateModel:()=>rotateModel90(!1),flipUpright:()=>flipUpright(),frame:()=>rl(),camera:()=>({dist:Rt,target:pn.toArray(),yaw:En,pitch:Gi}),topVertex:()=>{let a=fn||Zt.geometry.attributes.position.array,bi=0;for(let i=1;i<a.length/3;i++)if(a[i*3+1]>a[bi*3+1])bi=i;return bi},vertexY:i=>Zt.geometry.attributes.position.getY(i),lighten:()=>lightenModel(),useExample:()=>useExample(),exportGLBData:(mode)=>{let b=buildExportGLB(mode||"ours"),u=new Uint8Array(b),bin="";for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return{size:b.byteLength,base64:btoa(bin)}},get lastExport(){return lastExportInfo},get exportChoiceVisible(){return !ne("exportModal").classList.contains("hidden")},get origWeights(){return !!origFi},get useOrigWeights(){return useOrigWeights},get origCoverage(){return origCoverage},get origJointPos(){return origJointPos},poseAt:t=>dx(t),manualInfo:()=>({placed:[...manualPlaced],placedBody:Ye.slice(0,15).filter(j=>manualPlaced.has(j.id)).length,weightsReady:manualWeightsReady(),baseCalculated:manualBaseCalculated,painted:manualPainted,originalUsed:manualOriginalUsed,guide:ne('manualGuide').textContent}),calculateWeights:()=>manualCalculateWeights(),useModelBones:()=>manualUseModelBones(),nextJoint:()=>manualNextJoint(),get weightsReady(){return manualWeightsReady()},restoreOriginalPose:()=>poseRestoreOriginal(),get poseBaseKind(){return poseBaseKind},get poseName(){return poseName},get poseAnimating(){return poseAnimating},poseInfo:()=>({kind:poseBaseKind,name:poseName,animating:poseAnimating,selected:Ye[yt].id,rootY:poseRootYTotal,info:poseInfo,originalJoints:poseOriginalJoints,joints:poseCloneJointsMap(),previewJoints:tposeAnimPos?Object.fromEntries(Ye.map(j=>[j.id,tposeAnimPos[j.id].toArray()])):null}),get tposeInfo(){return tposeInfo},get tposeBase(){return tposeBase},get tposeAnimating(){return tposeAnimating},undo:()=>ne("undoBtn").click(),setUseOrigWeights:on=>{if(manualOriginalUsed!==!!on)manualUseModelBones();},meshBounds:()=>{if(!Zt)return null;let a=Zt.geometry.attributes.position.array,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],a[i+k]);mx[k]=Math.max(mx[k],a[i+k]);}return{min:mn,max:mx,size:mx.map((v,k)=>v-mn[k])}},regionBounds:(lo,hi)=>{if(!Zt||!fn)return null;let a=Zt.geometry.attributes.position.array,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],cnt=0;for(let i=0;i<fn.length;i+=3){if(fn[i+1]<lo||fn[i+1]>hi)continue;cnt++;for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],a[i+k]);mx[k]=Math.max(mx[k],a[i+k]);}}return cnt?{count:cnt,min:mn,max:mx,size:mx.map((v,k)=>v-mn[k])}:null},weightInfo:()=>{lx();let n=fn.length/3,maxAvg=0,headArm=0,headCnt=0,neck=Xe.peito.pos.y+(Xe.cabeca.pos.y-Xe.peito.pos.y)*.48;for(let i=0;i<n;i++){let mx=0;for(let k=0;k<4;k++)mx=Math.max(mx,fi[i*4+k]);maxAvg+=mx;if(fn[i*3+1]>neck){headCnt++;for(let k=0;k<4;k++)if([3,4,5,6,7,8].includes(ki[i*4+k]))headArm+=fi[i*4+k];}}return{maxWeightAvg:+(maxAvg/n).toFixed(3),headArmWeightAvg:headCnt?+(headArm/headCnt).toFixed(4):0,headVerts:headCnt}},footInfo:()=>{lx();let out={},cur=Zt.geometry.attributes.position.array;
     for(let [side,joint,ankle] of [['E',11,Xe.peE.pos],['D',14,Xe.peD.pos]]){
       let ids=[],weightSum=0,minWeight=1;

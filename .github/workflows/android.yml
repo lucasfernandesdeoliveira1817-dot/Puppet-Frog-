@@ -1,0 +1,141 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Preparar arquivos do app
+        run: |
+          base64 -d icon-192.png.b64 > icon-192.png
+          base64 -d icon-512.png.b64 > icon-512.png
+          mkdir -p www
+          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png www/
+      - name: Instalar Capacitor e criar projeto Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+      - name: Ícone do Puppet Frog no app
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PYEOF'
+          from PIL import Image
+          import pathlib
+          src = Image.open("icon-512.png").convert("RGBA")
+          res = pathlib.Path("android/app/src/main/res")
+          sizes = {"mdpi": (48, 108), "hdpi": (72, 162), "xhdpi": (96, 216), "xxhdpi": (144, 324), "xxxhdpi": (192, 432)}
+          for density, (legacy, fg) in sizes.items():
+              folder = res / f"mipmap-{density}"
+              folder.mkdir(parents=True, exist_ok=True)
+              icon = src.resize((legacy, legacy), Image.LANCZOS)
+              icon.save(folder / "ic_launcher.png")
+              icon.save(folder / "ic_launcher_round.png")
+              canvas = Image.new("RGBA", (fg, fg), (0, 0, 0, 0))
+              inner = int(fg * 0.78)
+              canvas.paste(src.resize((inner, inner), Image.LANCZOS), ((fg - inner) // 2, (fg - inner) // 2))
+              canvas.save(folder / "ic_launcher_foreground.png")
+          bg = res / "values" / "ic_launcher_background.xml"
+          if bg.exists():
+              bg.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#DFF3D8</color>\n</resources>\n')
+          print("Ícones gerados")
+          PYEOF
+      - name: Tela cheia completa (modo imersivo) e botão voltar
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib
+          main = pathlib.Path("android/app/src/main/java/com/lucasfernandes/puppetfrog/MainActivity.java")
+          src = main.read_text()
+          if "WindowInsetsController" not in src:
+              src = src.replace(
+                  "import com.getcapacitor.BridgeActivity;",
+                  "import com.getcapacitor.BridgeActivity;\n"
+                  "import android.os.Build;\n"
+                  "import android.os.Bundle;\n"
+                  "import android.view.View;\n"
+                  "import android.view.WindowInsets;\n"
+                  "import android.view.WindowInsetsController;\n"
+                  "import android.view.WindowManager;\n"
+                  "import android.webkit.ValueCallback;"
+              )
+              src = src.replace(
+                  "public class MainActivity extends BridgeActivity {}",
+                  "public class MainActivity extends BridgeActivity {\n"
+                  "    @Override\n"
+                  "    public void onCreate(Bundle savedInstanceState) {\n"
+                  "        super.onCreate(savedInstanceState);\n"
+                  "        hideSystemBars();\n"
+                  "    }\n"
+                  "    @Override\n"
+                  "    public void onWindowFocusChanged(boolean hasFocus) {\n"
+                  "        super.onWindowFocusChanged(hasFocus);\n"
+                  "        if (hasFocus) hideSystemBars();\n"
+                  "    }\n"
+                  "    @Override public void onBackPressed() {\n"
+                  "        if (getBridge() != null && getBridge().getWebView() != null) {\n"
+                  "            getBridge().getWebView().evaluateJavascript(\n"
+                  "                \"window.__editorBack ? window.__editorBack() : 'exit'\",\n"
+                  "                new ValueCallback<String>() {\n"
+                  "                    @Override public void onReceiveValue(String v) {\n"
+                  "                        if (v != null && v.contains(\"exit\")) finish();\n"
+                  "                    }\n"
+                  "                });\n"
+                  "        } else finish();\n"
+                  "    }\n"
+                  "    private void hideSystemBars() {\n"
+                  "        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {\n"
+                  "            getWindow().setDecorFitsSystemWindows(false);\n"
+                  "            WindowInsetsController c = getWindow().getInsetsController();\n"
+                  "            if (c != null) {\n"
+                  "                c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());\n"
+                  "                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);\n"
+                  "            }\n"
+                  "        } else {\n"
+                  "            getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);\n"
+                  "            getWindow().getDecorView().setSystemUiVisibility(\n"
+                  "                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN |\n"
+                  "                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |\n"
+                  "                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);\n"
+                  "        }\n"
+                  "    }\n"
+                  "}"
+              )
+              main.write_text(src)
+              print("Modo imersivo + voltar aplicado")
+          PYEOF
+      - name: Definir versão do APK
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          CODE=$(echo "$VER" | awk -F. '{printf "%d%02d%02d", $1, $2, $3}')
+          sed -i "s/versionCode [0-9]*/versionCode $CODE/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"$VER\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Guardar APK para baixar
+        uses: actions/upload-artifact@v4
+        with:
+          name: puppet-frog-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publicar APK na release
+        if: contains(github.event.head_commit.message, 'publicar apk na release')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/apk/debug/app-debug.apk puppet-frog.apk
+          gh release create "v$VER" puppet-frog.apk --title "v$VER – Puppet Frog" --notes "Puppet Frog v$VER" --latest || gh release upload "v$VER" puppet-frog.apk --clobber
+          gh release edit "v$VER" --title "v$VER – Puppet Frog" --latest

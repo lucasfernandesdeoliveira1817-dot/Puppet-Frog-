@@ -1,6 +1,6 @@
 {
   "name": "puppet-frog",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Puppet Frog — coloque ossos e anime modelos 3D pelo celular",
   "dependencies": {

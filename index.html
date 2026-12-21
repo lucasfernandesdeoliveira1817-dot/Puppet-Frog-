@@ -1570,7 +1570,7 @@ body[data-page="animar"] #loupe.show{display:block}
 </div>
 
 <header id="top">
-  <div id="badgeRow"><div id="badge">PUPPET FROG · v81 MANUAL</div><div id="viewLabel"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span id="viewLabelText">frente · 0°</span></div></div>
+  <div id="badgeRow"><div id="badge">PUPPET FROG · v82 MANUAL</div><div id="viewLabel"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span id="viewLabelText">frente · 0°</span></div></div>
   <div id="instruction">Você coloca tudo na mão ✋ Coloque o Quadril</div>
   <div id="pageInstruction">Escolhe o modelo pra começar 🐸</div>
 </header>
@@ -13513,5 +13513,22 @@ three/build/three.module.js:
     padding-left:42px!important;padding-right:42px!important}
 }
 </style>
+<script>
+/* v82: registra o service worker SO no PWA (http/https no navegador).
+   No APK (Capacitor) e em arquivo local nao registra, pra nao prender
+   o app numa versao velha em cache. */
+(function(){
+  try{
+    if(!('serviceWorker' in navigator)) return;
+    if(location.protocol!=='https:'&&location.protocol!=='http:') return;
+    if(window.Capacitor) return;
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('sw.js').then(function(r){
+        if(r&&r.update) r.update().catch(function(){});
+      }).catch(function(){});
+    });
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

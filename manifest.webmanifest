@@ -1,7 +1,7 @@
 {
   "name": "Puppet Frog",
   "short_name": "Puppet Frog",
-  "description": "Coloque ossos, pinte pesos, pose e anime qualquer modelo 3D pelo celular.",
+  "description": "Crie modelos 3D de uma imagem, coloque ossos, pinte pesos e anime pelo celular.",
   "lang": "pt-BR",
   "start_url": ".",
   "scope": ".",

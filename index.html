@@ -1636,7 +1636,7 @@ body[data-page="criar"] #saveModal{display:none!important}
 <body data-page="criar" class="ps2Layout">
 <div id="pfBoot" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:24px;background:#eaf7d7;color:#173d20">
   <div class="frog">🐸</div>
-  <h1>PUPPET FROG · v112</h1>
+  <h1>PUPPET FROG · v114</h1>
   <p id="pfBootTxt">Carregando o editor…</p>
   <div class="bar"><i id="pfBootBar"></i></div>
   <p class="detalhe" id="pfBootDetalhe"></p>
@@ -1653,7 +1653,7 @@ body[data-page="criar"] #saveModal{display:none!important}
 </div>
 
 <header id="top">
-  <div id="badgeRow"><div id="badge">PUPPET FROG · v112</div><div id="viewLabel"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span id="viewLabelText">frente · 0°</span></div></div>
+  <div id="badgeRow"><div id="badge">PUPPET FROG · v114</div><div id="viewLabel"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span id="viewLabelText">frente · 0°</span></div></div>
   <div id="instruction">Você coloca tudo na mão ✋ Coloque o Quadril</div>
   <div id="pageInstruction">Escolhe o modelo pra começar 🐸</div>
 </header>
@@ -2298,8 +2298,10 @@ body[data-page="criar"] #saveModal{display:none!important}
     if(typeof window.__pfImportGlb!=='function')return Promise.reject(new Error('editor ainda carregando.'));
     var file={name:name||'modelo-splat.glb',size:buf.byteLength,
       arrayBuffer:function(){return Promise.resolve(buf.slice(0));}};
-    return window.__pfImportGlb(file).then(function(){
+    return window.__pfImportGlb(file).then(function(ok){
+      if(ok===false)throw new Error('nao abriu (ocupado ou arquivo invalido)');
       if(window.__editorPage)__editorPage.setPage('ossos');
+      return true;
     });
   };
   /* botao voltar do Android: sai da tela limpa / volta pra CRIAR;
@@ -2344,7 +2346,7 @@ body[data-page="criar"] #saveModal{display:none!important}
   var pageInstruction=document.getElementById('pageInstruction');
   var pageHints={criar:'Cria um modelo de uma imagem ✨',modelo:'Escolhe o modelo pra começar 🐸',
                  pintar:'Pinta quem move cada parte 🎨',
-                 animar:'Estúdio: posa, grava quadros e toca 🎬',
+                 ossos:'Coloca os ossos no corpo 🦴',
                  testar:'Testa, salva ou exporta 🎬'};
   var currentPage='criar';
 
@@ -6628,7 +6630,7 @@ function openImportAnimModal(fileName,converted){
   pendingImportAnims=converted;
   let modal=ne("importAnimModal"),list=ne("importAnimList"),info=ne("importAnimInfo");
   info.textContent="“"+fileName+"” tem "+converted.length+" animação(ões). "+
-    "Elas entram no estúdio remapeadas pros ossos do seu modelo — toca no ANIMAR/TESTAR e exporta junto.";
+    "Elas entram no estúdio remapeadas pros ossos do seu modelo — toca no TESTAR e exporta junto.";
   list.innerHTML="";
   converted.forEach((a,i)=>{
     let label=document.createElement("label");
@@ -6682,7 +6684,7 @@ function openImportAnimModal(fileName,converted){
     if(typeof studioSave==="function")studioSave();
     if(typeof studioRender==="function")studioRender();
     if(typeof studioSelectAnim==="function")studioSelectAnim(firstIdx);
-    ur("Importei "+chosen.length+" animação(ões) 🎬 Já estão no ANIMAR: aperta ▶ pra tocar, TESTAR pra ver no modelo e EXPORTAR leva junto.");
+    ur("Importei "+chosen.length+" animação(ões) 🎬 Já estão no TESTAR: aperta ▶ pra tocar e ver no modelo e EXPORTAR leva junto.");
     vt("Animações importadas 🎬 "+chosen.map(a=>a.name).join(", "));
   });
 })();
@@ -7099,7 +7101,7 @@ function tx(i){
      origWeights:coverage>0.35?owAll:null,origIndices:coverage>0.35?oiAll:null,origCoverage:coverage,
      origJointPos:(coverage>0.35&&bonePos.some(Boolean))?bonePos:null};
 }
-function nx(i,e){i.computeBoundingBox();let t=i.boundingBox,n=new C,s=new C;if(t.getSize(n),t.getCenter(s),!(n.y>1e-4)||!isFinite(n.y))throw new Error("tamanho");let r=e/n.y,o=new Ce().makeTranslation(-s.x*r,-t.min.y*r,-s.z*r).multiply(new Ce().makeScale(r,r,r));i.applyMatrix4(o),i.computeBoundingBox();return o}async function ix(i,opts){if(dr)return;let isExample=!!(opts&&opts.example);let e=i.name||"modelo.glb";dr=!0,gn(),ur("Carregando modelo\u2026 \u23F3 "+e),vt("Carregando modelo\u2026 \u23F3"),await new Promise(t=>setTimeout(t,60));try{dt&&ne("testPageBtn").click();let t=await i.arrayBuffer(),_b=new Uint8Array(t.slice(0,64)),_magic=String.fromCharCode(_b[0],_b[1],_b[2],_b[3]),_txt=new TextDecoder().decode(_b).replace(/^\s+/,""),_isGlb=_magic==="glTF",_isGltf=!_isGlb&&_txt.charAt(0)==="{";if(!_isGlb&&!_isGltf&&!/\.(glb|gltf)$/i.test(e))throw new Error("formato");if(!/\.(glb|gltf)$/i.test(e))e=e+(_isGltf?".gltf":".glb");let n=(_isGltf||(!_isGlb&&/\.gltf$/i.test(e)))?parseGltfFile(t):J_(t),s=n.json,r=n.bin,estTris=estimateTriangles(s),preHeavy=estTris>6e4||i.size>8*1048576;preHeavy&&(vr.setPixelRatio(ps2PixelRatio()),Wo(),ur("Modelo pesado: pode ficar lento \u26A0\uFE0F Carregando com cuidado\u2026"),await new Promise(f=>setTimeout(f,80))),o=s.extensionsUsed||[];if(o.indexOf("KHR_draco_mesh_compression")>=0||o.indexOf("EXT_meshopt_compression")>=0)throw new Error("comprimido");let a=!!(s.skins&&s.skins.length||s.animations&&s.animations.length||(s.meshes||[]).some(f=>(f.primitives||[]).some(v=>v.attributes&&v.attributes.JOINTS_0!==void 0))),c=$_(s,r);j_(s);let l=Q_(s,r),h=await new Promise((f,v)=>new lr().parse(l,"",f,v)),u=tx(h),oriented=false;let normMat=(opts&&opts.project)?new Ce():nx(u.geometry,Jc);if(u.origJointPos)u.origJointPos=u.origJointPos.map(p=>{if(!p)return null;let v=oriented?new C(p[0],p[2],-p[1]):new C(p[0],p[1],p[2]);return v.applyMatrix4(normMat).toArray();});let d,m=!1,texData=null;if(window.__texLoaded=!1,c&&u.hasUV){let f=await ex(c,512);texData=f;let v=new Oi().load(f,()=>{window.__texLoaded=!0},void 0,()=>{window.__texLoaded=!1});v.colorSpace=je,v.flipY=!1,v.magFilter=Ct,v.minFilter=Pn,d=new Sn({map:v,roughness:.85,metalness:0,side:Pt,vertexColors:u.hasColor}),m=!0}else d=new Sn({color:9426580,roughness:.85,metalness:0,side:Pt,vertexColors:u.hasColor});let g=u.triangles>6e4;vr.setPixelRatio(ps2PixelRatio()),Wo(),clipStGlobal=setupClips(h,s,r,oriented,normMat,d),Yu(u.geometry,d,{clipState:clipStGlobal,imported:!isExample,fileName:isExample?null:e,sizeBytes:isExample?null:i.size,triangles:u.triangles,hasRig:a,hasTexture:m,heavy:g,textureData:texData,origWeights:u.origWeights,origIndices:u.origIndices,origCoverage:u.origCoverage,origJointPos:u.origJointPos,orientation:oriented?"corrigida":"normal",rotations:0,decimated:!1,sourceKey:isExample?"exemplo-modelo-com-ossos":e+"|"+i.size+"|"+u.triangles}),$c=0,ws.length=0,Go();En=0,Gi=.1,Yt=null,Kn(0,!0),Dn(),gn();let autoLight=null;if(g&&!(opts&&opts.project)){ur("Modelo pesado: deixando leve automaticamente… 🪶 Não fecha a tela.");autoLight=await lightenModel({auto:true});}if(isExample&&(origJointPos||origFi)&&!manualOriginalUsed){let wasDr=dr;dr=false;manualUseModelBones();dr=wasDr;ws.length=0;Go();} /* v81: exemplo abre com DESFAZER limpo */let p=isExample?"Exemplo com esqueleto pronto 🦴 As 15 juntas já estão no corpo — ajusta na mão ou aperta ▶ TESTAR.":"Modelo carregado ✓ Você coloca tudo na mão ✋ As bolinhas estão na fileira da esquerda: arrasta uma por uma pro corpo, os pesos calculam sozinhos ✓";if(!isExample)p+=" Se o modelo veio de cabeça pra baixo ou deitado, toca em VIRAR DE PÉ na página MODELO (ou OSSOS) até endireitar.";if(origJointPos||origFi)p+=isExample?" O esqueleto do exemplo já foi aplicado ✓ Ajusta as bolinhas na mão se quiser.":" Ele veio com ossos/pesos próprios 🦴 — nada foi aplicado: se quiser usar, aperta USAR OSSOS/PESOS DO MODELO.";else if(a)p+=" Ele veio com rig, mas sem ossos/pesos aproveitáveis aqui — coloca as bolinhas na mão.";if(clipStGlobal)p+=" Ele também veio com animações próprias 🎬 No TESTAR você escolhe ANDAR, PULAR, PARADO ou MEUS OSSOS.";if(!m)p+=" Sem textura embutida: ficou com cor lisa.";if(autoLight)p+=" Modelo deixado leve: "+Math.round(autoLight.before/1e3)+" mil → "+Math.round(autoLight.after/1e3)+" mil triângulos 🪶 (arquivo original intocado).";else if(g)p+=" ⚠️ Não consegui deixar leve sozinho; toca em DEIXAR LEVE 🪶";ur(p),vt(isExample?"Exemplo com esqueleto 🦴":autoLight?"Modelo deixado leve 🪶":"Modelo carregado ✓ Você coloca tudo na mão ✋"),rl(),frameSoon(160),setTimeout(()=>{if(!dt)rl()},520)}catch(t){console.warn("importa\xE7\xE3o falhou:",t&&t.message),ur(t&&t.message==="formato"?"Esse arquivo n\xE3o \xE9 um modelo 3D \u{1F615} Escolhe um arquivo .glb ou .gltf. O modelo atual continua aqui.":t&&t.message==="externo"?"Esse .gltf depende de arquivos separados (textura/buffer fora dele) e n\xE3o abre sozinho \u{1F615} Exporta como .glb, que junta tudo num arquivo s\xF3. O modelo atual continua aqui.":t&&t.message==="comprimido"?"Esse modelo veio comprimido e n\xE3o abre aqui \u{1F615} Exporta sem compress\xE3o (sem Draco/Meshopt). O modelo atual continua aqui.":"N\xE3o consegui abrir esse modelo \u{1F615} Ele pode estar incompleto ou danificado. O modelo atual continua aqui \u2014 tenta baixar de novo."),vt("N\xE3o consegui abrir esse modelo \u{1F615}")}finally{dr=!1,gn()}}ne("openBtn").onclick=()=>{if(!_i){vt("Espera a personagem carregar \u{1F438}");return}ne("fileInput").click()};ne("fileInput").addEventListener("change",i=>{let e=i.target.files&&i.target.files[0];i.target.value="",e&&ix(e)});var Is=new en;mn.add(Is);
+function nx(i,e){i.computeBoundingBox();let t=i.boundingBox,n=new C,s=new C;if(t.getSize(n),t.getCenter(s),!(n.y>1e-4)||!isFinite(n.y))throw new Error("tamanho");let r=e/n.y,o=new Ce().makeTranslation(-s.x*r,-t.min.y*r,-s.z*r).multiply(new Ce().makeScale(r,r,r));i.applyMatrix4(o),i.computeBoundingBox();return o}async function ix(i,opts){if(dr)return false; /* v113 */let isExample=!!(opts&&opts.example);let e=i.name||"modelo.glb";dr=!0,gn(),ur("Carregando modelo\u2026 \u23F3 "+e),vt("Carregando modelo\u2026 \u23F3"),await new Promise(t=>setTimeout(t,60));try{dt&&ne("testPageBtn").click();let t=await i.arrayBuffer(),_b=new Uint8Array(t.slice(0,64)),_magic=String.fromCharCode(_b[0],_b[1],_b[2],_b[3]),_txt=new TextDecoder().decode(_b).replace(/^\s+/,""),_isGlb=_magic==="glTF",_isGltf=!_isGlb&&_txt.charAt(0)==="{";if(!_isGlb&&!_isGltf&&!/\.(glb|gltf)$/i.test(e))throw new Error("formato");if(!/\.(glb|gltf)$/i.test(e))e=e+(_isGltf?".gltf":".glb");let n=(_isGltf||(!_isGlb&&/\.gltf$/i.test(e)))?parseGltfFile(t):J_(t),s=n.json,r=n.bin,estTris=estimateTriangles(s),preHeavy=estTris>6e4||i.size>8*1048576;preHeavy&&(vr.setPixelRatio(ps2PixelRatio()),Wo(),ur("Modelo pesado: pode ficar lento \u26A0\uFE0F Carregando com cuidado\u2026"),await new Promise(f=>setTimeout(f,80))),o=s.extensionsUsed||[];if(o.indexOf("KHR_draco_mesh_compression")>=0||o.indexOf("EXT_meshopt_compression")>=0)throw new Error("comprimido");let a=!!(s.skins&&s.skins.length||s.animations&&s.animations.length||(s.meshes||[]).some(f=>(f.primitives||[]).some(v=>v.attributes&&v.attributes.JOINTS_0!==void 0))),c=$_(s,r);j_(s);let l=Q_(s,r),h=await new Promise((f,v)=>new lr().parse(l,"",f,v)),u=tx(h),oriented=false;let normMat=(opts&&opts.project)?new Ce():nx(u.geometry,Jc);if(u.origJointPos)u.origJointPos=u.origJointPos.map(p=>{if(!p)return null;let v=oriented?new C(p[0],p[2],-p[1]):new C(p[0],p[1],p[2]);return v.applyMatrix4(normMat).toArray();});let d,m=!1,texData=null;if(window.__texLoaded=!1,c&&u.hasUV){let f=await ex(c,512);texData=f;let v=new Oi().load(f,()=>{window.__texLoaded=!0},void 0,()=>{window.__texLoaded=!1});v.colorSpace=je,v.flipY=!1,v.magFilter=Ct,v.minFilter=Pn,d=new Sn({map:v,roughness:.85,metalness:0,side:Pt,vertexColors:u.hasColor}),m=!0}else d=new Sn({color:9426580,roughness:.85,metalness:0,side:Pt,vertexColors:u.hasColor});let g=u.triangles>6e4;vr.setPixelRatio(ps2PixelRatio()),Wo(),clipStGlobal=setupClips(h,s,r,oriented,normMat,d),Yu(u.geometry,d,{clipState:clipStGlobal,imported:!isExample,fileName:isExample?null:e,sizeBytes:isExample?null:i.size,triangles:u.triangles,hasRig:a,hasTexture:m,heavy:g,textureData:texData,origWeights:u.origWeights,origIndices:u.origIndices,origCoverage:u.origCoverage,origJointPos:u.origJointPos,orientation:oriented?"corrigida":"normal",rotations:0,decimated:!1,sourceKey:isExample?"exemplo-modelo-com-ossos":e+"|"+i.size+"|"+u.triangles}),$c=0,ws.length=0,Go();En=0,Gi=.1,Yt=null,Kn(0,!0),Dn(),gn();let autoLight=null;if(g&&!(opts&&opts.project)){ur("Modelo pesado: deixando leve automaticamente… 🪶 Não fecha a tela.");autoLight=await lightenModel({auto:true});}if(isExample&&(origJointPos||origFi)&&!manualOriginalUsed){let wasDr=dr;dr=false;manualUseModelBones();dr=wasDr;ws.length=0;Go();} /* v81: exemplo abre com DESFAZER limpo */let p=isExample?"Exemplo com esqueleto pronto 🦴 As 15 juntas já estão no corpo — ajusta na mão ou aperta ▶ TESTAR.":"Modelo carregado ✓ Você coloca tudo na mão ✋ As bolinhas estão na fileira da esquerda: arrasta uma por uma pro corpo, os pesos calculam sozinhos ✓";if(!isExample)p+=" Se o modelo veio de cabeça pra baixo ou deitado, toca em VIRAR DE PÉ na página MODELO (ou OSSOS) até endireitar.";if(origJointPos||origFi)p+=isExample?" O esqueleto do exemplo já foi aplicado ✓ Ajusta as bolinhas na mão se quiser.":" Ele veio com ossos/pesos próprios 🦴 — nada foi aplicado: se quiser usar, aperta USAR OSSOS/PESOS DO MODELO.";else if(a)p+=" Ele veio com rig, mas sem ossos/pesos aproveitáveis aqui — coloca as bolinhas na mão.";if(clipStGlobal)p+=" Ele também veio com animações próprias 🎬 No TESTAR você escolhe ANDAR, PULAR, PARADO ou MEUS OSSOS.";if(!m)p+=" Sem textura embutida: ficou com cor lisa.";if(autoLight)p+=" Modelo deixado leve: "+Math.round(autoLight.before/1e3)+" mil → "+Math.round(autoLight.after/1e3)+" mil triângulos 🪶 (arquivo original intocado).";else if(g)p+=" ⚠️ Não consegui deixar leve sozinho; toca em DEIXAR LEVE 🪶";ur(p),vt(isExample?"Exemplo com esqueleto 🦴":autoLight?"Modelo deixado leve 🪶":"Modelo carregado ✓ Você coloca tudo na mão ✋"),rl(),frameSoon(160),setTimeout(()=>{if(!dt)rl()},520);return true}catch(t){console.warn("importa\xE7\xE3o falhou:",t&&t.message),ur(t&&t.message==="formato"?"Esse arquivo n\xE3o \xE9 um modelo 3D \u{1F615} Escolhe um arquivo .glb ou .gltf. O modelo atual continua aqui.":t&&t.message==="externo"?"Esse .gltf depende de arquivos separados (textura/buffer fora dele) e n\xE3o abre sozinho \u{1F615} Exporta como .glb, que junta tudo num arquivo s\xF3. O modelo atual continua aqui.":t&&t.message==="comprimido"?"Esse modelo veio comprimido e n\xE3o abre aqui \u{1F615} Exporta sem compress\xE3o (sem Draco/Meshopt). O modelo atual continua aqui.":"N\xE3o consegui abrir esse modelo \u{1F615} Ele pode estar incompleto ou danificado. O modelo atual continua aqui \u2014 tenta baixar de novo."),vt("N\xE3o consegui abrir esse modelo \u{1F615}")}finally{dr=!1,gn()}}ne("openBtn").onclick=()=>{if(!_i){vt("Espera a personagem carregar \u{1F438}");return}ne("fileInput").click()};ne("fileInput").addEventListener("change",i=>{let e=i.target.files&&i.target.files[0];i.target.value="",e&&ix(e)});var Is=new en;mn.add(Is);
 /* v80: ossos novos — bolinha com anel, capsula grossa colorida por lado
    (esquerdo azul-petroleo, direito laranja, centro amarelo). */
 function boneSideColor(id){
@@ -7231,7 +7233,7 @@ function swipeTry(e,final){
 }
 document.addEventListener("pointerdown",e=>{
   if(window.__pfCamLocked&&__pfCamLocked())return;
-  if(document.body.dataset.page==="animar"||document.body.dataset.page==="pintar")return;
+  if(document.body.dataset.page==="animar"||document.body.dataset.page==="pintar"||document.body.dataset.page==="criar")return; /* v114: CRIAR tem tela limpa propria do Splat */
   swipePointers.add(e.pointerId);
   if(swipePointers.size>1){swipeTrack=null;return} // pinca: nunca e swipe
   if(e.pointerType==="mouse"&&e.button!==0)return;
@@ -7888,7 +7890,7 @@ function paintHeatColor(w,out,o){
 }
 function paintEnsureOverlay(){
   if(!Zt)return null;
-  if(paintOverlay&&paintOverlay.userData.src===Zt)return paintOverlay;
+  if(paintOverlay&&paintOverlay.userData.src===Zt&&paintOverlay.userData.geo===Zt.geometry)return paintOverlay; /* v113 */
   if(paintOverlay&&paintOverlay.parent)paintOverlay.parent.remove(paintOverlay);
   let n=Zt.geometry.attributes.position.count;
   let geo=new xt();
@@ -7899,7 +7901,7 @@ function paintEnsureOverlay(){
     depthWrite:false,side:Pt,polygonOffset:true,polygonOffsetFactor:-2}));
   paintOverlay.frustumCulled=false;
   paintOverlay.renderOrder=paintThrough?60:5;
-  paintOverlay.userData.src=Zt;
+  paintOverlay.userData.src=Zt;paintOverlay.userData.geo=Zt.geometry;
   paintOverlay.visible=false;
   (Zt.parent||Ls).add(paintOverlay);
   return paintOverlay;
@@ -7907,7 +7909,7 @@ function paintEnsureOverlay(){
 
 window.__pfMemberOverlay=function(colors,map,n,on){
   if(!Zt)return false;
-  if(window.__pfMemOv&&window.__pfMemOv.userData.src!==Zt){
+  if(window.__pfMemOv&&(window.__pfMemOv.userData.src!==Zt||window.__pfMemOv.userData.geo!==Zt.geometry)){ /* v113 */
     if(window.__pfMemOv.parent)window.__pfMemOv.parent.remove(window.__pfMemOv);
     window.__pfMemOv=null;
   }
@@ -7919,7 +7921,7 @@ window.__pfMemberOverlay=function(colors,map,n,on){
     window.__pfMemOv=new ct(geo,new zt({vertexColors:true,transparent:true,opacity:0.9,
       depthWrite:false,side:Pt,polygonOffset:true,polygonOffsetFactor:-3}));
     window.__pfMemOv.frustumCulled=false;window.__pfMemOv.renderOrder=55;
-    window.__pfMemOv.userData.src=Zt;
+    window.__pfMemOv.userData.src=Zt;window.__pfMemOv.userData.geo=Zt.geometry;
     (Zt.parent||Ls).add(window.__pfMemOv);
   }
   let col=window.__pfMemOv.geometry.attributes.color;
@@ -8216,7 +8218,7 @@ window.__paintReachSet=function(k,v){
   else if(k==="fill")paintFill=!!v;
   return{through:paintThrough,xray:paintXray,fill:paintFill};
 };
-window.__v37LightenClips=function(){
+window.__v37LightenClipsMorto=function(){ /* v113: nao sobrescreve a boa */
   try{
     if(!clipState||!clipState.group||!window.__v37DecimateGeo)return;
     clipState.group.traverse(function(o){
@@ -10787,7 +10789,8 @@ ne("ps2Btn").onclick=function(){ps2Set(!ps2Mode);};ps2Apply();
           d.createObjectStore(STORE,{keyPath:'id'});
       };
       req.onsuccess=function(){resolve(req.result);};
-      req.onerror=function(){reject(req.error||new Error('idb'));};
+      req.onerror=function(){dbPromise=null;reject(req.error||new Error('idb'));}; /* v113 */
+      req.onblocked=function(){dbPromise=null;reject(new Error('idb-bloqueado'));};
     });
     return dbPromise;
   }
@@ -11204,7 +11207,7 @@ ne("ps2Btn").onclick=function(){ps2Set(!ps2Mode);};ps2Apply();
     var ixOriginal=ix;
     ix=function(file,opts){
       return ixOriginal(file,opts).then(function(r){
-        if(!(opts&&opts.project)){
+        if(r===true&&!(opts&&opts.project)){ /* v113: so solta vinculo se abriu */
           currentId=null;currentName='';
           var inp=el('projectName');
           if(inp)delete inp.dataset.touched;
@@ -17431,10 +17434,17 @@ var SplatCore = (function () {
   window.addEventListener("pointercancel", function () { panelPointerDown = false; }, true);
 
   /* ---------- câmera: toque e mouse ---------- */
-  var pointers = new Map(), pinchDist = 0;
+  var pointers = new Map(), pinchDist = 0, splatSwipe = null;
   stage.addEventListener("pointerdown", function (e) { hideHint();
     stage.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    /* v114: comeca a medir o arrastar pra cima (tela limpa do Splat) */
+    splatSwipe = pointers.size === 1 ? {
+      id: e.pointerId, x0: e.clientX, y0: e.clientY,
+      t0: e.timeStamp || performance.now(),
+      lastY: e.clientY, lastT: e.timeStamp || performance.now(),
+      velY: 0, yaw0: yaw, pitch0: pitch, done: false
+    } : null;
     if (pointers.size === 2) {
       var pts = Array.from(pointers.values());
       pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -17446,6 +17456,27 @@ var SplatCore = (function () {
     var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
+      /* v114: arrastar rapido pra cima = Splat em tela limpa.
+         Devolve yaw/pitch de antes: era gesto, nao giro. */
+      var sw = splatSwipe;
+      if (sw && sw.id === e.pointerId && !sw.done &&
+          !document.body.classList.contains("pfSplatClean")) {
+        var nowS = e.timeStamp || performance.now(), dtS = nowS - sw.lastT;
+        if (dtS > 0) {
+          sw.velY = sw.velY * 0.62 + ((e.clientY - sw.lastY) / dtS * 1000) * 0.38;
+          sw.lastY = e.clientY; sw.lastT = nowS;
+        }
+        var totalX = e.clientX - sw.x0, totalY = e.clientY - sw.y0;
+        if (nowS - sw.t0 <= 1400 && totalY <= -64 &&
+            Math.abs(totalY) >= Math.abs(totalX) * 2.15 + 16 &&
+            (sw.velY <= -200 || totalY <= -92)) {
+          sw.done = true;
+          yaw = sw.yaw0; pitch = sw.pitch0; needsDraw = true;
+          window.dispatchEvent(new CustomEvent("pfSplatClean", { detail: { on: true } }));
+          return;
+        }
+      }
+      if (sw && sw.done) return; /* resto do gesto nao gira */
       yaw -= dx * 0.0085;
       pitch = C.clamp(pitch + dy * 0.0085, -1.35, 1.35);
       needsDraw = true;
@@ -17459,7 +17490,10 @@ var SplatCore = (function () {
       pinchDist = nd;
     }
   });
-  function endPointer(e) { pointers.delete(e.pointerId); pinchDist = 0; }
+  function endPointer(e) {
+    pointers.delete(e.pointerId); pinchDist = 0;
+    if (splatSwipe && splatSwipe.id === e.pointerId) splatSwipe = null;
+  }
   stage.addEventListener("pointerup", endPointer);
   stage.addEventListener("pointercancel", endPointer);
   stage.addEventListener("wheel", function (e) {
@@ -17487,6 +17521,12 @@ var SplatCore = (function () {
     dist = fitDist(radius);
     sortNeeded = true; needsDraw = true;
   }
+  /* v114: palco mudou de tamanho (tela limpa do Splat): reenquadra */
+  window.addEventListener("pfSplatCleanChange", function () {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { applyViewFit(); });
+    });
+  });
   function fitView(resetAngles) {
     if (!data) return;
     var b = C.robustBounds(data);
@@ -18092,7 +18132,7 @@ var SplatCore = (function () {
     if (workerBroken) return null;
     if (convertWorker) return convertWorker;
     try {
-      var core = document.getElementById("splatCoreScript").textContent;
+      var core = window.__pfSplatCore || document.getElementById("splatCoreScript").textContent;
       var handler = [
         "onmessage = async function (e) {",
         "  var d = e.data;",
@@ -19426,15 +19466,21 @@ body[data-page="pintar"].limpaSheet:has(#cleanSheet.collapsed) #fsRotateBtn{disp
   document.body.appendChild(trail);
   var ctx=trail.getContext('2d'),dpr=1;
   function resize(){
-    dpr=Math.min(2,window.devicePixelRatio||1);
+    dpr=1; /* v113: rastro em DPR 1 (era ate 2 = 4x pixels) */
     trail.width=Math.round(innerWidth*dpr);trail.height=Math.round(innerHeight*dpr);
     trail.style.width=innerWidth+'px';trail.style.height=innerHeight+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';
   }
   resize();addEventListener('resize',resize);
+  /* v113: fade so quando ha rastro, na pagina PINTAR e visivel.
+     Antes: fillRect tela-cheia a cada 50ms pra sempre, em qualquer pagina. */
+  var trailDirty=0;
   setInterval(function(){
+    if(!trailDirty||document.hidden||document.body.dataset.page!=='pintar')return;
+    trailDirty--;
     ctx.save();ctx.globalCompositeOperation='destination-out';
     ctx.fillStyle='rgba(0,0,0,.075)';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.restore();
+    if(!trailDirty)ctx.clearRect(0,0,innerWidth,innerHeight);
   },50);
   function rgba(color,a){
     return 'rgba('+parseInt(color.slice(1,3),16)+','+parseInt(color.slice(3,5),16)+','+parseInt(color.slice(5,7),16)+','+a+')';
@@ -19445,6 +19491,7 @@ body[data-page="pintar"].limpaSheet:has(#cleanSheet.collapsed) #fsRotateBtn{disp
       var s=el('paintSize');return Math.max(18,(s?+s.value:14)*2.4);}
   }
   function draw(from,to){
+    trailDirty=45;
     var cur=sync(),d=brushDiameter(),erase=false;
     try{erase=(typeof paintMode!=='undefined'&&paintMode==='erase');}catch(e){}
     ctx.save();ctx.setLineDash(erase?[9,8]:[]);
@@ -20339,6 +20386,259 @@ body.kbOpen #pageNav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
       function(t){return t.dataset.pageTarget;});}};
 })();
 </script>
+
+<style id="v114style">
+/* ===== v114: app ate as bordas + Splat em tela limpa no CRIAR =====
+   Sem requestFullscreen nativo (preto no Galaxy): a casca cola nas
+   bordas e so o conteudo respeita a area segura (notch/barra). */
+html,body{width:100%;height:100vh;height:100dvh;margin:0!important;
+  overscroll-behavior:none}
+#c,#pond{inset:0!important;width:100vw!important;width:100dvw!important;
+  height:100vh!important;height:100dvh!important}
+#pfBoot,#loading{inset:0!important;width:100dvw;height:100dvh}
+
+/* topo colado: faixa de ponta a ponta, conteudo fora do notch */
+body.ps2Layout #top{top:0!important;left:0!important;right:0!important;
+  width:auto!important;border-left:none!important;border-right:none!important;
+  border-top:none!important;border-radius:0 0 22px 22px!important;
+  padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important;
+  padding-left:calc(env(safe-area-inset-left,0px) + 10px)!important;
+  padding-right:calc(env(safe-area-inset-right,0px) + 10px)!important}
+
+/* folha de baixo colada nas laterais e no pe da tela */
+body.ps2Layout #bottom{left:0!important;right:0!important;
+  bottom:0!important;width:auto!important;
+  border-left:none!important;border-right:none!important;
+  border-bottom:none!important;border-radius:24px 24px 0 0!important;
+  padding:7px 0 0!important}
+#pageViewport{padding:0 calc(env(safe-area-inset-right,0px) + 8px) 0
+  calc(env(safe-area-inset-left,0px) + 8px)}
+body[data-page="criar"] #pageViewport{padding:0!important}
+#pageNav{margin-top:5px!important;
+  padding:5px calc(env(safe-area-inset-right,0px) + 8px)
+    calc(env(safe-area-inset-bottom,0px) + 6px)
+    calc(env(safe-area-inset-left,0px) + 8px)!important}
+/* teclado aberto: continua colado nas laterais, acima do teclado */
+body.kbOpen.ps2Layout #top{left:0!important;right:0!important;width:auto!important}
+body.kbOpen.ps2Layout #bottom{left:0!important;right:0!important;width:auto!important;
+  bottom:var(--kb-inset,0px)!important;border-radius:24px 24px 0 0!important}
+
+/* folha do TELA LIMPA e barrinhas minimizadas coladas */
+#cleanSheet{left:0!important;right:0!important;bottom:0!important;
+  border-left:none!important;border-right:none!important;
+  border-bottom:none!important;border-radius:24px 24px 0 0!important}
+#cleanSheetBody{padding:8px calc(env(safe-area-inset-right,0px) + 8px)
+  calc(env(safe-area-inset-bottom,0px) + 8px)
+  calc(env(safe-area-inset-left,0px) + 8px)!important}
+.cleanBar,#pfPaintMini,#pfAnimMini{left:0!important;right:0!important;
+  bottom:0!important;width:auto!important;
+  border-left:none!important;border-right:none!important;
+  border-bottom:none!important;border-radius:20px 20px 0 0!important;
+  padding-left:calc(env(safe-area-inset-left,0px) + 8px)!important;
+  padding-right:calc(env(safe-area-inset-right,0px) + 8px)!important;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important}
+/* modais de baixo viram folha colada */
+#saveModal,#exportModal{padding:0!important}
+#saveCard,#exportCard{width:100%!important;max-width:none!important;
+  border-left:none!important;border-right:none!important;
+  border-bottom:none!important;border-radius:24px 24px 0 0!important;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}
+
+/* CRIAR de ponta a ponta: sem moldura em volta do palco/painel */
+body[data-page="criar"] #bottom{top:0!important;height:auto!important;
+  border-radius:0!important;padding:0!important}
+#page-criar .splat-root{height:100%!important;max-height:none!important;
+  padding-bottom:0!important}
+#page-criar .splat-root header{max-width:none!important;width:100%!important;
+  margin:0!important;
+  padding:calc(env(safe-area-inset-top,0px) + 6px)
+    calc(env(safe-area-inset-right,0px) + 12px) 4px
+    calc(env(safe-area-inset-left,0px) + 12px)!important}
+#page-criar .splat-root .layout{max-width:none!important;width:100%!important;
+  margin:0!important;padding:0!important;gap:0!important}
+#page-criar .splat-root .stage{border:none!important;border-radius:0!important;
+  box-shadow:none!important}
+#page-criar .splat-root .side{gap:0!important}
+#page-criar .splat-root nav.tabs{border-left:none!important;
+  border-right:none!important;border-radius:0!important}
+#page-criar .splat-root main.panel{border-left:none!important;
+  border-right:none!important;border-bottom:none!important;
+  border-radius:0!important;box-shadow:none!important;
+  padding-left:calc(env(safe-area-inset-left,0px) + 16px)!important;
+  padding-right:calc(env(safe-area-inset-right,0px) + 16px)!important}
+
+/* botao TELA LIMPA / BOTOES do Splat, no canto do palco */
+#pfSplatCleanBtn{position:absolute;z-index:8;
+  right:calc(env(safe-area-inset-right,0px) + 10px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+  min-height:48px;padding:8px 16px;border-radius:15px;
+  border:2px solid #1e6b2e;background:linear-gradient(180deg,#57cc6a,#2f9e44);
+  color:#fff;font-family:inherit;font-size:13.5px;font-weight:950;
+  letter-spacing:.03em;box-shadow:0 4px 0 #1e6b2e,0 8px 20px rgba(20,60,30,.28);
+  cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent}
+#pfSplatCleanBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #1e6b2e}
+body.pfSplatClean #pfSplatCleanBtn{background:linear-gradient(180deg,#ffe066,#f5c518);
+  border-color:#d9a400;color:#4a3200;box-shadow:0 4px 0 #9a6200,0 8px 20px rgba(60,40,0,.30)}
+
+/* Splat em tela limpa: palco ocupa a tela toda, modelo grande */
+body.pfSplatClean[data-page="criar"] #bottom{transform:none!important;
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+body.pfSplatClean #page-criar .splat-root header,
+body.pfSplatClean #page-criar .splat-root .side,
+body.pfSplatClean #pageNav{display:none!important}
+body.pfSplatClean #page-criar .splat-root .layout{flex:1 1 auto!important;
+  min-height:0!important}
+body.pfSplatClean #page-criar .splat-root .stage{flex:1 1 auto!important;
+  width:100%!important;height:100%!important;min-height:0!important}
+body.pfSplatClean #page-criar .splat-root .chip-count{
+  top:calc(env(safe-area-inset-top,0px) + 10px)!important;
+  left:calc(env(safe-area-inset-left,0px) + 10px)!important}
+body.pfSplatClean #page-criar .splat-root .chip-view{
+  top:calc(env(safe-area-inset-top,0px) + 10px)!important;
+  right:calc(env(safe-area-inset-right,0px) + 10px)!important}
+body.pfSplatClean #page-criar .splat-root .chip-hint{
+  left:calc(env(safe-area-inset-left,0px) + 10px)!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+  max-width:min(58vw,320px)!important}
+
+@media (orientation:landscape) and (max-height:560px){
+  /* horizontal: painel colado na direita, topo colado na esquerda */
+  body.ps2Layout #top{left:0!important;right:auto!important;
+    width:min(46vw,400px)!important;border-radius:0 0 22px 0!important}
+  body.ps2Layout #bottom{left:auto!important;right:0!important;
+    top:0!important;bottom:0!important;width:min(46vw,400px)!important;
+    height:auto!important;border-radius:24px 0 0 24px!important;
+    border-top:none!important}
+  body[data-page="criar"] #bottom{left:0!important;width:auto!important;
+    border-radius:0!important}
+  body.kbOpen.ps2Layout #bottom{left:auto!important;right:0!important;
+    top:auto!important;width:min(46vw,400px)!important;
+    bottom:var(--kb-inset,0px)!important;border-radius:24px 0 0 0!important}
+  #cleanSheet{left:auto!important;right:0!important;top:0!important;
+    bottom:0!important;width:min(384px,47vw)!important;max-height:none!important;
+    border-top:none!important;border-radius:24px 0 0 24px!important}
+  #cleanSheet.collapsed{top:auto!important;border-radius:24px 0 0 0!important}
+  #page-criar .splat-root .layout{flex-direction:row!important}
+  #page-criar .splat-root .stage{flex:1 1 54%!important;min-height:0!important}
+  #page-criar .splat-root .side{flex:1 1 46%!important;
+    min-width:min(330px,46vw)!important}
+  body.pfSplatClean #page-criar .splat-root .stage{flex:1 1 auto!important}
+}
+
+/* v114: vence a especificidade da v85 (pagina normal) e das barras */
+body:not([data-page="criar"]):not(.clean):not(.paint-fs):not(.anim-fs) #bottom{
+  left:0!important;right:0!important;bottom:0!important;width:auto!important;
+  border-left:none!important;border-right:none!important;
+  border-bottom:none!important;border-radius:24px 24px 0 0!important;
+  padding:7px 0 0!important}
+body .cleanBar,body #paintFsBar,body #pfPaintMini,body #pfAnimMini{
+  left:0!important;right:0!important;bottom:0!important;width:auto!important;
+  border-left:none!important;border-right:none!important;
+  border-bottom:none!important;border-radius:20px 20px 0 0!important;
+  padding-left:calc(env(safe-area-inset-left,0px) + 8px)!important;
+  padding-right:calc(env(safe-area-inset-right,0px) + 8px)!important;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important}
+body[data-page="criar"] #bottom{border:none!important}
+@media (orientation:landscape) and (max-height:560px){
+  body:not([data-page="criar"]):not(.clean):not(.paint-fs):not(.anim-fs) #bottom{
+    left:0!important;right:0!important;bottom:0!important;width:auto!important}
+  body #pfPaintMini,body #pfAnimMini{left:0!important;right:0!important;width:auto!important}
+}
+</style>
+<script type="text/plain" data-pf-src="37">
+/* ===== v114: arrastar pra cima no CRIAR = Splat em tela limpa =====
+   Palco ocupa a tela toda, modelo grande e girando com o dedo;
+   BOTÕES (ou trocar de pagina) volta. O gesto antigo do editor
+   nao entra mais no CRIAR: nada de fundo vazio. */
+(function(){
+  var stage=document.getElementById('stage');
+  if(!stage)return;
+  var btn=document.createElement('button');
+  btn.type='button';btn.id='pfSplatCleanBtn';
+  btn.textContent='⛶ TELA LIMPA';
+  btn.setAttribute('aria-pressed','false');
+  btn.setAttribute('aria-label','Splat em tela limpa');
+  stage.appendChild(btn);
+  var hint0=document.getElementById('chipHint');
+  if(hint0)hint0.textContent='Arraste para girar · ↑ tela limpa';
+  /* toque no botao nunca gira o modelo nem vira gesto */
+  ['pointerdown','pointermove','pointerup','pointercancel'].forEach(function(t){
+    btn.addEventListener(t,function(e){e.stopPropagation();});
+  });
+  function on(){return document.body.classList.contains('pfSplatClean');}
+  function setClean(v){
+    v=!!v;
+    if(v===on())return;
+    if(v&&document.body.dataset.page!=='criar')return;
+    document.body.classList.toggle('pfSplatClean',v);
+    btn.textContent=v?'BOTÕES':'⛶ TELA LIMPA';
+    btn.setAttribute('aria-pressed',v?'true':'false');
+    btn.setAttribute('aria-label',v?'Mostrar botões':'Splat em tela limpa');
+    var hint=document.getElementById('chipHint');
+    if(hint)hint.textContent=v?'Arraste para girar · pinça p/ zoom':
+      'Arraste para girar · ↑ tela limpa';
+    window.dispatchEvent(new CustomEvent('pfSplatCleanChange',{detail:{on:v}}));
+  }
+  btn.addEventListener('click',function(){setClean(!on());});
+  window.addEventListener('pfSplatClean',function(e){
+    setClean(!!(e.detail&&e.detail.on));
+  });
+  /* arrastar pra cima fora do palco (cabecalho/fundo da pagina):
+     mesmo gesto. No painel nao: la o dedo rola o conteudo. */
+  var track=null,pointers=new Set();
+  function blocked(t){
+    return !t||!t.closest||!!t.closest(
+      'button,input,textarea,select,a,label,.side,#pageNav,#stage,'+
+      '#saveModal,#exportModal,#loading');
+  }
+  window.addEventListener('pointerdown',function(e){
+    if(document.body.dataset.page!=='criar'||on())return;
+    pointers.add(e.pointerId);
+    if(pointers.size>1){track=null;return;}
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(blocked(e.target))return;
+    track={id:e.pointerId,x0:e.clientX,y0:e.clientY,
+      t0:e.timeStamp||performance.now(),lastY:e.clientY,
+      lastT:e.timeStamp||performance.now(),velY:0};
+  },true);
+  window.addEventListener('pointermove',function(e){
+    var tr=track;
+    if(!tr||tr.id!==e.pointerId||pointers.size>1)return;
+    var now=e.timeStamp||performance.now(),dt=now-tr.lastT;
+    if(dt>0){
+      tr.velY=tr.velY*.62+((e.clientY-tr.lastY)/dt*1000)*.38;
+      tr.lastY=e.clientY;tr.lastT=now;
+    }
+    var dx=e.clientX-tr.x0,dy=e.clientY-tr.y0;
+    if(now-tr.t0>1400){track=null;return;}
+    if(dy<=-64&&Math.abs(dy)>=Math.abs(dx)*2.15+16&&
+       (tr.velY<=-200||dy<=-92)){
+      track=null;setClean(true);
+    }
+  },true);
+  function end(e){
+    pointers.delete(e.pointerId);
+    if(track&&track.id===e.pointerId)track=null;
+  }
+  window.addEventListener('pointerup',end,true);
+  window.addEventListener('pointercancel',end,true);
+  /* trocar de pagina sai da tela limpa do Splat; e se o modo limpo
+     antigo do editor estiver ligado no CRIAR, desliga (fundo vazio) */
+  function syncPage(){
+    var p=document.body.dataset.page;
+    if(p!=='criar'&&on())setClean(false);
+    if(p==='criar'&&document.body.classList.contains('clean')&&
+       window.__limpa)__limpa.exit();
+  }
+  new MutationObserver(syncPage).observe(document.body,
+    {attributes:true,attributeFilter:['data-page','class']});
+  syncPage();
+  window.__pfSplatClean={get on(){return on();},
+    enter:function(){setClean(true);},
+    exit:function(){setClean(false);}};
+})();
+</script>
 <script id="pfBootRun">
 /* v112: executa os scripts do editor em ordem, so depois da tela de
    carregamento clara aparecer na tela, respirando entre um e outro. */
@@ -20356,18 +20656,31 @@ body.kbOpen #pageNav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
   var vigia=setInterval(function(){
     if(window.__booted){clearInterval(vigia);esconder();}
   },300);
+  /* v113: agrupa scripts pequenos num respiro so (antes 36 frames
+     minimos), progresso por bytes e libera as fontes da memoria. */
+  var totalBytes=fontes.reduce(function(a,f){return a+f.textContent.length;},0),doneBytes=0;
   function rodar(i){
     if(i>=fontes.length){
-      progresso(fontes.length);
+      if(bar)bar.style.width='100%';
       if(window.__booted)esconder();
       return;
     }
-    progresso(i);
+    if(bar)bar.style.width=Math.max(8,Math.round(doneBytes/totalBytes*100))+'%';
+    if(txt&&!window.__pfBootErro)txt.textContent=i<2?'Carregando o editor…':'Abrindo o modelo 3D…';
     requestAnimationFrame(function(){setTimeout(function(){
-      var el=document.createElement('script');
-      el.textContent=fontes[i].textContent;
-      document.body.appendChild(el);
-      rodar(i+1);
+      var budget=70000;
+      while(i<fontes.length){
+        var fonte=fontes[i],codigo=fonte.textContent;
+        if(fonte.id==='splatCoreScript')window.__pfSplatCore=codigo;
+        var el=document.createElement('script');
+        el.textContent=codigo;
+        document.body.appendChild(el);
+        el.remove(); fonte.remove();
+        doneBytes+=codigo.length; i++;
+        budget-=codigo.length;
+        if(budget<=0)break;
+      }
+      rodar(i);
     },0);});
   }
   /* espera a splash pintar de verdade antes do JS pesado */

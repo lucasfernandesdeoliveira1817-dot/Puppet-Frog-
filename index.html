@@ -1588,7 +1588,7 @@ body[data-page="criar"] #saveModal{display:none!important}
 </div>
 
 <header id="top">
-  <div id="badgeRow"><div id="badge">PUPPET FROG · v86 MANUAL</div><div id="viewLabel"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span id="viewLabelText">frente · 0°</span></div></div>
+  <div id="badgeRow"><div id="badge">PUPPET FROG · v92</div><div id="viewLabel"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span id="viewLabelText">frente · 0°</span></div></div>
   <div id="instruction">Você coloca tudo na mão ✋ Coloque o Quadril</div>
   <div id="pageInstruction">Escolhe o modelo pra começar 🐸</div>
 </header>
@@ -1951,11 +1951,10 @@ body[data-page="criar"] #saveModal{display:none!important}
           <button class="manualBtn" id="nextJointBtn">JÁ COLOQUEI · PRÓXIMA ›</button>
           <button class="manualBtn" id="flipUprightBtn2"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg>VIRAR DE PÉ</button>
         </div>
-        <div id="readyLabel">🦴 Ossos prontos — escolhe e ajusta na mão</div>
+        <div id="readyLabel">🦴 Colocar os ossos</div>
         <div id="readyRow" aria-label="Esqueletos prontos">
-          <button class="readyBtn" data-ready="humano">HUMANO<small>braços abertos</small></button>
-          <button class="readyBtn" data-ready="chibi">CHIBI<small>cabeça grande</small></button>
-          <button class="readyBtn" data-ready="baixos">BRAÇOS BAIXOS<small>ao longo do corpo</small></button>
+          <button class="readyBtn" id="autoBonesBtn" type="button">AUTOMÁTICO<small>coloca sozinho</small></button>
+          <button class="readyBtn" id="manualBonesBtn" type="button">COLOCAR MANUALMENTE<small>junta a junta, guiado</small></button>
         </div>
         <button class="manualBtn" id="useModelBtn" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-bone"/></svg>USAR OSSOS/PESOS DO MODELO</button>
       </div>
@@ -1996,31 +1995,25 @@ body[data-page="criar"] #saveModal{display:none!important}
       <div class="studioRow">
         <nav id="studioAnimChips" aria-label="Minhas animações"></nav>
         <button class="studioBtn" id="studioNewBtn">+ NOVA</button>
+        <button class="studioBtn" id="importAnimBtn" type="button">⬇ IMPORTAR ANIMAÇÕES</button>
+        <input type="file" id="importAnimFile" accept=".glb,.gltf,*/*" hidden>
       </div>
       <div class="studioRow">
         <input id="studioName" type="text" maxlength="28" aria-label="Nome da animação" value="Minha animação">
         <button class="studioBtn" id="studioDelAnimBtn" aria-label="Apagar animação">APAGAR</button>
       </div>
-      <div id="studioLibLabel">Animações prontas — escolhe e ajusta os quadros</div>
+      <div id="studioLibLabel">Animações básicas — escolhe e ajusta os quadros</div>
       <div id="studioLib" aria-label="Biblioteca de animações">
         <button class="studioLibBtn" data-lib="andar">ANDAR</button>
         <button class="studioLibBtn" data-lib="correr">CORRER</button>
         <button class="studioLibBtn" data-lib="pular">PULAR</button>
-        <button class="studioLibBtn" data-lib="cair">CAIR</button>
         <button class="studioLibBtn" data-lib="parado">PARADO</button>
-        <button class="studioLibBtn" data-lib="acenar">ACENAR</button>
-        <button class="studioLibBtn" data-lib="atacar">ATACAR</button>
-        <button class="studioLibBtn" data-lib="dancar">DANÇAR</button>
-        <button class="studioLibBtn" data-lib="girar">GIRAR</button>
-        <button class="studioLibBtn" data-lib="chutar">CHUTAR</button>
-        <button class="studioLibBtn" data-lib="sentar">SENTAR</button>
-        <button class="studioLibBtn" data-lib="deitar">DEITAR</button>
-        <button class="studioLibBtn" id="studioResetPoseBtn">POSE ZERO</button>
       </div>
       <div class="studioRow" id="studioExtraRow">
         <button class="studioBtn on" id="studioOnionBtn" aria-label="Fantasma do quadro anterior">👻 FANTASMA</button>
         <button class="studioBtn" id="studioMirrorBtn" aria-label="Espelhar animação">🪞 ESPELHAR</button>
         <button class="studioBtn" id="studioSpeedBtn" aria-label="Velocidade da animação">VELOCIDADE 1×</button>
+        <button class="studioBtn" id="studioResetPoseBtn">POSE ZERO</button>
       </div>
       <div id="studioTrackWrap" aria-label="Linha do tempo">
         <div id="studioTrack"></div>
@@ -2164,14 +2157,52 @@ body[data-page="criar"] #saveModal{display:none!important}
       out+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
     return btoa(out);
   }
+  /* v87: notificação quando extrair/exportar terminar */
+  window.__pfNotifyExport=function(filename,msg){
+    try{ if(navigator.vibrate) navigator.vibrate([60,40,90]); }catch(e){}
+    try{
+      var native=window.PuppetFrogNative;
+      if(native&&typeof native.notify==='function') native.notify('Puppet Frog','Extraído: '+filename);
+      else if(native&&typeof native.showNotification==='function') native.showNotification('Puppet Frog','Extraído: '+filename);
+    }catch(e){}
+    try{
+      if('Notification' in window && Notification.permission==='granted'){
+        var body=msg||('Extraído: '+filename);
+        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){
+          navigator.serviceWorker.getRegistration().then(function(reg){
+            if(reg&&reg.showNotification) reg.showNotification('Puppet Frog ✓',{body:body,icon:'icon-192.png',tag:'pf-export'});
+            else new Notification('Puppet Frog ✓',{body:body,icon:'icon-192.png'});
+          }).catch(function(){ try{new Notification('Puppet Frog ✓',{body:body});}catch(e){} });
+        } else new Notification('Puppet Frog ✓',{body:body,icon:'icon-192.png'});
+      }
+    }catch(e){}
+    try{
+      var el=document.getElementById('pfExportToast');
+      if(!el){ el=document.createElement('div'); el.id='pfExportToast';
+        el.setAttribute('role','status');
+        el.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-16px);z-index:99999;max-width:min(92vw,430px);background:#1d5c2e;color:#fff;font:800 16px/1.35 system-ui,sans-serif;padding:14px 18px;border-radius:16px;border:3px solid #ffd94d;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s';
+        document.body.appendChild(el); }
+      el.textContent='✓ Extraído! '+(msg||filename);
+      requestAnimationFrame(function(){ el.style.opacity='1'; el.style.transform='translate(-50%,0)'; });
+      clearTimeout(window.__pfExportToastT);
+      window.__pfExportToastT=setTimeout(function(){ el.style.opacity='0'; el.style.transform='translate(-50%,-16px)'; },4200);
+    }catch(e){}
+  };
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('#exportBtn,#exportOriginalBtn,#exportOursBtn,#exportStudioBtn,#exportNoneBtn,#btnPackage,#btnDownGlb,#btnDownSplat,#downloadBtn'):null;
+    if(b&&'Notification' in window&&Notification.permission==='default'){
+      try{ Notification.requestPermission(); }catch(err){}
+    }
+  },true);
   window.__pfSaveFile=function(data,filename,mime){
     return toBytes(data).then(function(bytes){
       var native=window.PuppetFrogNative;
       if(native&&typeof native.saveFile==='function'){
         var res=String(native.saveFile(filename,b64(bytes),
           mime||'application/octet-stream')||'');
-        if(res.indexOf('ok|')===0)
-          return 'Salvei em '+res.slice(3)+' 💾 ('+fmtSize(bytes.length)+')';
+        if(res.indexOf('ok|')===0){
+          var msgOk='Salvei em '+res.slice(3)+' 💾 ('+fmtSize(bytes.length)+')';
+          window.__pfNotifyExport(filename,msgOk); return msgOk; }
         throw new Error(res.indexOf('erro|')===0?res.slice(5):
           'o app nao confirmou o salvamento.');
       }
@@ -2180,7 +2211,8 @@ body[data-page="criar"] #saveModal{display:none!important}
       a.href=url;a.download=filename;a.rel='noopener';
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(function(){URL.revokeObjectURL(url);},60000);
-      return 'Baixando '+filename+' ('+fmtSize(bytes.length)+') ⬇';
+      var msgDl='Baixando '+filename+' ('+fmtSize(bytes.length)+') ⬇';
+      window.__pfNotifyExport(filename,msgDl); return msgDl;
     });
   };
   window.__pfOpenUrl=function(url){
@@ -2298,6 +2330,18 @@ body[data-page="criar"] #saveModal{display:none!important}
     <button class="exportChoice" id="exportOursBtn"><span><svg class="ic" aria-hidden="true"><use href="#i-bone"/></svg> GRAVAR AS MINHAS</span><small>Andar, Pular e Parado nos ossos que você ajustou</small></button>
     <button class="exportChoice" id="exportNoneBtn"><span><svg class="ic" aria-hidden="true"><use href="#i-bone"/></svg> SEM ANIMAÇÕES</span><small>Só o modelo, a textura e os ossos que você colocou</small></button>
     <button class="exportChoice" id="exportCancelBtn">VOLTAR</button>
+  </div>
+</div>
+
+<div id="importAnimModal" class="hidden" style="position:fixed;inset:0;z-index:99998;background:rgba(10,30,16,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#f4fbef;color:#17351f;border:3px solid #2e7d43;border-radius:20px;max-width:440px;width:100%;max-height:86vh;overflow:auto;padding:18px;font-family:system-ui,sans-serif">
+    <h3 style="margin:0 0 6px;font-size:19px">Importar animações 🎬</h3>
+    <p id="importAnimInfo" style="margin:0 0 12px;font-size:14px;line-height:1.4"></p>
+    <div id="importAnimList" style="display:grid;gap:8px"></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button id="importAnimOk" type="button" style="flex:1;padding:13px;border-radius:13px;border:0;background:#2e9e4f;color:#fff;font-weight:900;font-size:15px">IMPORTAR ESCOLHIDAS</button>
+      <button id="importAnimCancel" type="button" style="padding:13px 16px;border-radius:13px;border:2px solid #2e7d43;background:#fff;color:#17351f;font-weight:900;font-size:15px">CANCELAR</button>
+    </div>
   </div>
 </div>
 
@@ -6210,6 +6254,370 @@ document.querySelectorAll(".readyBtn").forEach(function(btn){
   btn.addEventListener("click",function(){applyReadySkeleton(btn.dataset.ready);});
 });
 
+/* ===== v89: OSSOS AUTOMÁTICOS por fatias + orientação do modelo =====
+   v87 falhava no alienígena: a faixa "ombro" pegava a cabeça, o tronco
+   pegava os braços abertos e ele concluía "braços baixos" num modelo em
+   T. Agora: perfil de largura em 50 fatias de altura nos dois eixos —
+   acha o eixo lateral (braços no X ou no Z, modelo de lado), a linha
+   dos braços (fatia mais larga abaixo da cabeça), o tronco sem os
+   braços, o pescoço e as pernas. Juntas simétricas, dentro do corpo.
+   Ao aplicar, gira a câmera pra FRENTE do modelo. Só ao tocar. */
+function pfSamplePts(){
+  let n=fn.length/3, step=Math.max(1,Math.floor(n/60000)), pts=[];
+  let H=Math.max(.2,gt.max.y-gt.min.y), base=gt.min.y;
+  for(let i=0;i<n;i+=step)pts.push([fn[i*3],(fn[i*3+1]-base)/H,fn[i*3+2]]);
+  return {pts:pts,H:H,base:base};
+}
+function pfQuantile(sorted,p){
+  if(!sorted.length)return 0;
+  return sorted[Math.min(sorted.length-1,Math.max(0,Math.floor(p*sorted.length)))];
+}
+/* perfil de largura: 50 fatias de altura, eixo ai (0=x,2=z) */
+function pfProfile(pts,ai){
+  let bins=[];
+  for(let b=0;b<50;b++)bins.push([]);
+  for(let p of pts){
+    let b=Math.min(49,Math.max(0,Math.floor(p[1]*50)));
+    bins[b].push(p[ai]);
+  }
+  return bins.map(function(vals,b){
+    if(vals.length<6)return {y:(b+.5)/50,w:0,c:0,n:vals.length};
+    vals.sort(function(a,c){return a-c;});
+    return {y:(b+.5)/50,n:vals.length,
+      w:pfQuantile(vals,.99)-pfQuantile(vals,.01),
+      c:(pfQuantile(vals,.25)+pfQuantile(vals,.75))/2};
+  });
+}
+function pfBandCenter(pts,ai,y0,y1){
+  let vals=[];
+  for(let p of pts)if(p[1]>=y0&&p[1]<=y1)vals.push(p[ai]);
+  if(vals.length<8)return null;
+  vals.sort(function(a,c){return a-c;});
+  return (pfQuantile(vals,.25)+pfQuantile(vals,.75))/2;
+}
+/* orientação: eixo lateral = o da fatia mais larga (braços abertos);
+   frente = lado pra onde apontam pés/cabeça (centro deslocado). */
+function pfDetectOrientation(){
+  if(!fn||!gt)return {lat:0,sign:1,frontYaw:0};
+  let s=pfSamplePts(), pts=s.pts;
+  let peak=function(prof){
+    let best={w:0,y:0};
+    for(let b of prof)if(b.y>=.28&&b.y<=.8&&b.w>best.w)best=b;
+    return best;
+  };
+  let px=peak(pfProfile(pts,0)), pz=peak(pfProfile(pts,2));
+  let lat=(pz.w>px.w*1.12)?2:0, dep=lat===0?2:0;
+  let torso=pfBandCenter(pts,dep,.32,.6),
+      feet=pfBandCenter(pts,dep,0,.1),
+      head=pfBandCenter(pts,dep,.74,.96);
+  let score=0;
+  /* so os pes decidem a frente (dedo pra frente); cabeca/capuz/
+     cabelo atras enganaram o sinal no modelo de exemplo */
+  if(torso!=null&&feet!=null)score=feet-torso;
+  let sign=Math.abs(score)<.008?1:(score>0?1:-1);
+  /* frente: lat X -> ±Z (yaw 0/π); lat Z -> ±X (yaw ±π/2) */
+  let frontYaw=lat===0?(sign>0?0:Math.PI):sign*Math.PI/2;
+  return {lat:lat,sign:sign,frontYaw:frontYaw};
+}
+window.__pfFrontYaw=0;
+window.__pfGoView=function(kind){
+  let o=pfDetectOrientation();
+  window.__pfFrontYaw=o.frontYaw;
+  let yaw=o.frontYaw+(kind==="lado"?Math.PI/2:kind==="costas"?Math.PI:0);
+  Rs(yaw,kind==="lado"?"lado":kind==="costas"?"costas":"frente");
+};
+/* FRENTE/LADO/COSTAS respeitam a frente real do modelo */
+(function(){
+  let f=ne("viewFrontBtn"),l=ne("viewSideBtn"),c=ne("viewBackBtn");
+  if(f)f.onclick=function(){window.__pfGoView("frente");};
+  if(l)l.onclick=function(){window.__pfGoView("lado");};
+  if(c)c.onclick=function(){window.__pfGoView("costas");};
+})();
+function applyAutoSkeleton(){
+  if(dt||dr||!_i||!gt||!fn){vt("Espera o modelo carregar 🐸");return false;}
+  yr();
+  let s=pfSamplePts(), pts=s.pts, H=s.H, base=s.base;
+  let o=pfDetectOrientation(), lat=o.lat, sign=o.sign;
+  window.__pfFrontYaw=o.frontYaw;
+  /* u = lateral (esquerda dela +), v = profundidade (frente +) */
+  let uv=pts.map(function(p){
+    return lat===0?[sign*p[0],p[1],sign*p[2]]:[-sign*p[2],p[1],sign*p[0]];
+  });
+  let prof=pfProfile(uv,0), profV=pfProfile(uv,2);
+  /* tronco sem braços: quartil baixo das larguras do meio do corpo */
+  let midW=prof.filter(function(b){return b.y>=.28&&b.y<=.62&&b.w>0;})
+               .map(function(b){return b.w;}).sort(function(a,c){return a-c;});
+  let coreW=midW.length?pfQuantile(midW,.25):H*.3;
+  coreW=Math.max(H*.16,Math.min(H*.5,coreW));
+  /* linha dos braços: fatia mais larga entre quadril e pescoço */
+  let armPeak={w:0,y:.55};
+  for(let b of prof)if(b.y>=.3&&b.y<=.8&&b.w>armPeak.w)armPeak=b;
+  let armsOut=armPeak.w>Math.max(H*.52,coreW*1.65);
+  let armY=armPeak.y;
+  if(armsOut){
+    let sw=0,sy=0;
+    for(let b of prof)
+      if(Math.abs(b.y-armPeak.y)<=.09&&b.w>armPeak.w*.72){sw+=b.w;sy+=b.w*b.y;}
+    if(sw>0)armY=sy/sw;
+  }
+  /* cabeça e pescoço: fatia estreita entre braços e topo da cabeça */
+  let headPeak={w:0,y:.85};
+  for(let b of prof)if(b.y>armY+.04&&b.w>headPeak.w)headPeak=b;
+  let headW=headPeak.w;
+  let neckY=Math.min(.8,armY+.12), neckW=1e9;
+  for(let b of prof)
+    if(b.y>armY+.02&&b.y<headPeak.y&&b.w>0&&b.w<neckW){neckW=b.w;neckY=b.y;}
+  let chibi=headW>H*.3||armY<.6;
+  /* centro do corpo: mediana das fatias do tronco (sem a dos braços) */
+  let centers=[],vcenters=[];
+  prof.forEach(function(b,i){
+    if(b.y>=.3&&b.y<=.72&&b.w>0&&b.w<coreW*1.6){
+      centers.push(b.c);vcenters.push(profV[i].c);
+    }
+  });
+  centers.sort(function(a,c){return a-c;});
+  vcenters.sort(function(a,c){return a-c;});
+  let centerU=centers.length?pfQuantile(centers,.5):0;
+  let centerV=vcenters.length?pfQuantile(vcenters,.5):0;
+  let chestY=armsOut?armY-.015:(chibi?.54:.72);
+  let shoulderY=armsOut?armY+.01:chestY+.08;
+  let hipY=Math.max(.2,chestY-(chibi?.17:.2));
+  let headY=chibi?Math.max(.6,Math.min(.9,neckY+.09)):.88;
+  let shoulderU=Math.max(H*.07,Math.min(H*.16,coreW*.41));
+  let handU,handY,elbU,elbY,handV=0;
+  if(armsOut){
+    handU=Math.min(H*.55,armPeak.w/2*.94);
+    handU=Math.max(handU,shoulderU+H*.14);
+    handY=armY;elbU=(shoulderU+handU)/2;elbY=armY-.005;
+    let armBin=profV[Math.min(49,Math.max(0,Math.floor(armY*50)))];
+    handV=Math.max(-H*.04,Math.min(H*.04,armBin.c-centerV));
+  }else{
+    handU=shoulderU+H*.03;handY=Math.max(.14,hipY-.04);
+    elbU=shoulderU+H*.025;elbY=(shoulderY+handY)/2;
+  }
+  /* pernas: distância típica do centro nas fatias de baixo */
+  let legVals=[];
+  for(let p of uv)
+    if(p[1]>=.02&&p[1]<=.16&&Math.abs(p[0]-centerU)>H*.02)
+      legVals.push(Math.abs(p[0]-centerU));
+  legVals.sort(function(a,c){return a-c;});
+  let legU=legVals.length?pfQuantile(legVals,.5):H*.065;
+  legU=Math.max(H*.04,Math.min(H*.11,legU));
+  /* pé um pouco pra frente: centro dos pés vs centro do tronco */
+  let feetV=pfBandCenter(uv,2,0,.1);
+  let footV=feetV==null?H*.02:Math.max(H*.012,Math.min(H*.06,feetV-centerV));
+  /* [u, altura, v] — esquerda dela em +u, tudo simétrico */
+  let P={
+    quadril:[0,hipY,0],peito:[0,chestY,0],cabeca:[0,headY,0],
+    ombroE:[shoulderU,shoulderY,0],cotoveloE:[elbU,elbY,handV],
+    maoE:[handU,handY,handV],
+    ombroD:[-shoulderU,shoulderY,0],cotoveloD:[-elbU,elbY,handV],
+    maoD:[-handU,handY,handV],
+    pernaE:[legU,hipY-.02,0],joelhoE:[legU,hipY*.55,H*.01],
+    peE:[legU,.04,footV],
+    pernaD:[-legU,hipY-.02,0],joelhoD:[-legU,hipY*.55,H*.01],
+    peD:[-legU,.04,footV]};
+  Ye.slice(0,15).forEach(function(j){
+    let p=P[j.id];if(!p)return;
+    let du=p[0],dv=p[2],x,z;
+    if(lat===0){x=sign*(centerU+du);z=sign*(centerV+dv);}
+    else{z=-sign*(centerU+du);x=sign*(centerV+dv);}
+    Xe[j.id].pos.set(x,base+p[1]*H,z);
+    manualPlaced.add(j.id);
+  });
+  readySkeletonName="AUTOMÁTICO";
+  manualOriginalUsed=false;useOrigWeights=false;fi=null;ki=null;Bo=null;
+  manualBaseCalculated=true;
+  lx();Dn();gn();manualRefreshUI();
+  /* gira pra frente do modelo: ossos se conferem de frente */
+  Rs(o.frontYaw,"frente");
+  if(typeof frameSoon==="function")frameSoon(60);
+  ur("Ossos automáticos colocados 🦴 Virei o modelo de frente pra conferir. Ajusta as bolinhas na mão se precisar e aperta ▶ TESTAR. DESFAZER volta.");
+  vt("Ossos automáticos ✓ Ajusta na mão se quiser");
+  return true;
+}
+(function(){let b=ne("autoBonesBtn");if(b)b.addEventListener("click",applyAutoSkeleton);})();
+
+/* ===== v87: IMPORTAR ANIMAÇÕES DE OUTRO MODELO =====
+   Abre outro GLB/GLTF, lista as animações, remapeia os ossos dele
+   pras 15 juntas (pelo nome) e vira animações do estúdio: toca no
+   ANIMAR/TESTAR, salva no projeto e exporta junto. */
+var pendingImportAnims=null;
+function parseAnimFile(buf,name){
+  let head=new Uint8Array(buf.slice(0,4));
+  if(head[0]===0x67&&head[1]===0x6c&&head[2]===0x54&&head[3]===0x46){
+    let g=J_(buf);return {json:g.json,bin:g.bin};
+  }
+  let json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf)));
+  let bin=null,uri=json.buffers&&json.buffers[0]&&json.buffers[0].uri;
+  if(uri&&uri.indexOf("data:")===0){
+    let b64=uri.split(",")[1]||"",raw=atob(b64);
+    bin=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bin[i]=raw.charCodeAt(i);
+  }
+  return {json:json,bin:bin};
+}
+function sampleAnimValues(times,values,size,interp,t){
+  let n=times.length,per=interp==="CUBICSPLINE"?size*3:size,off=interp==="CUBICSPLINE"?size:0;
+  if(t<=times[0])return Array.from(values.subarray(off,off+size));
+  if(t>=times[n-1])return Array.from(values.subarray((n-1)*per+off,(n-1)*per+off+size));
+  let lo=0,hi=n-1;
+  while(hi-lo>1){let mid=(lo+hi)>>1;if(times[mid]<=t)lo=mid;else hi=mid;}
+  let a=values.subarray(lo*per+off,lo*per+off+size);
+  if(interp==="STEP")return Array.from(a);
+  let b=values.subarray((lo+1)*per+off,(lo+1)*per+off+size);
+  let f=(t-times[lo])/Math.max(1e-6,times[lo+1]-times[lo]);
+  if(size===4){
+    let qa=new tn(a[0],a[1],a[2],a[3]),qb=new tn(b[0],b[1],b[2],b[3]);
+    qa.slerp(qb,f);return [qa.x,qa.y,qa.z,qa.w];
+  }
+  return [0,1,2].map(k=>a[k]+(b[k]-a[k])*f);
+}
+function convertImportedAnim(json,bin,anim){
+  let nodes=json.nodes||[],parent=new Array(nodes.length).fill(-1);
+  nodes.forEach((nd,i)=>(nd.children||[]).forEach(c=>parent[c]=i));
+  let bind=nodes.map(nd=>{
+    if(nd.matrix){
+      let m=new Ce().fromArray(nd.matrix),p=new C(),q=new tn(),sc=new C();
+      m.decompose(p,q,sc);return {pos:p,quat:q};
+    }
+    return {pos:new C().fromArray(nd.translation||[0,0,0]),
+            quat:new tn().fromArray(nd.rotation||[0,0,0,1])};
+  });
+  let channels=[],dur=0;
+  for(let ch of anim.channels||[]){
+    let sm=(anim.samplers||[])[ch.sampler];if(!sm)continue;
+    let node=ch.target&&ch.target.node,path=ch.target&&ch.target.path;
+    if(node===undefined||!nodes[node]||!/^(translation|rotation)$/.test(path))continue;
+    let times=readClipAccessor(json,bin,sm.input);
+    let values=readClipAccessor(json,bin,sm.output);
+    if(!times||!values||!times.count)continue;
+    dur=Math.max(dur,times.data[times.count-1]);
+    channels.push({node:node,path:path,times:times.data,values:values.data,
+      size:values.size,interp:sm.interpolation||"LINEAR"});
+  }
+  if(!channels.length||dur<=0.05)return null;
+  let mapped=new Array(15).fill(-1),scores=new Array(15).fill(-1e9);
+  nodes.forEach((nd,i)=>{
+    let ej=mapOrigBone(nd.name);if(ej<0)return;
+    let sc=origBoneScore(nd.name,ej);if(sc<0)return;
+    if(channels.some(c=>c.node===i))sc+=4;
+    if(sc>scores[ej]){scores[ej]=sc;mapped[ej]=i;}
+  });
+  if(!mapped.some(i=>i>=0))return null;
+  function globalsAt(t){
+    let local=bind.map(b=>({pos:b.pos.clone(),quat:b.quat.clone()}));
+    for(let ch of channels){
+      let v=sampleAnimValues(ch.times,ch.values,ch.size,ch.interp,t);
+      if(ch.path==="rotation")local[ch.node].quat.set(v[0],v[1],v[2],v[3]).normalize();
+      else local[ch.node].pos.set(v[0],v[1],v[2]);
+    }
+    let g=new Array(nodes.length).fill(null);
+    function solve(i){
+      if(g[i])return g[i];
+      if(parent[i]<0||!nodes[parent[i]])g[i]=local[i];
+      else{
+        let pg=solve(parent[i]);
+        g[i]={pos:local[i].pos.clone().applyQuaternion(pg.quat).add(pg.pos),
+              quat:pg.quat.clone().multiply(local[i].quat)};
+      }
+      return g[i];
+    }
+    for(let i=0;i<nodes.length;i++)solve(i);
+    return g;
+  }
+  let bindG=globalsAt(0);
+  let hipsBind=mapped[0]>=0?bindG[mapped[0]].pos:null;
+  let targetH=gt?Math.max(.2,gt.max.y-gt.min.y):1;
+  let scale=hipsBind&&Math.abs(hipsBind.y)>.01?
+    Math.max(.05,Math.min(20,(Xe.quadril.pos.y-(gt?gt.min.y:0))/hipsBind.y)):1;
+  let useDur=Math.min(dur,12);
+  let frames=Math.max(8,Math.min(72,Math.round(useDur*12)));
+  let keys=[];
+  for(let f=0;f<frames;f++){
+    let t=useDur*f/frames,g=globalsAt(t);
+    let delta=mapped.map((ni,ji)=>{
+      if(ni<0)return new tn();
+      return g[ni].quat.clone().multiply(bindG[ni].quat.clone().invert());
+    });
+    let rot={};
+    Ye.slice(0,15).forEach((j,ji)=>{
+      let pi=j.parent?Ye.findIndex(x=>x.id===j.parent):-1;
+      let local=pi>=0?delta[pi].clone().invert().multiply(delta[ji]):delta[ji].clone();
+      rot[j.id]=[+local.x.toFixed(6),+local.y.toFixed(6),+local.z.toFixed(6),+local.w.toFixed(6)];
+    });
+    let rootY=0;
+    if(hipsBind&&mapped[0]>=0)rootY=(g[mapped[0]].pos.y-hipsBind.y)*scale;
+    keys.push({t:+(useDur*f/frames).toFixed(4),rootY:+rootY.toFixed(5),rot:rot});
+  }
+  return {name:String(anim.name||"Animação importada").slice(0,28),
+          dur:+useDur.toFixed(3),loop:true,keys:keys,
+          mapped:mapped.filter(i=>i>=0).length,fullDur:dur};
+}
+function openImportAnimModal(fileName,converted){
+  pendingImportAnims=converted;
+  let modal=ne("importAnimModal"),list=ne("importAnimList"),info=ne("importAnimInfo");
+  info.textContent="“"+fileName+"” tem "+converted.length+" animação(ões). "+
+    "Elas entram no estúdio remapeadas pros ossos do seu modelo — toca no ANIMAR/TESTAR e exporta junto.";
+  list.innerHTML="";
+  converted.forEach((a,i)=>{
+    let label=document.createElement("label");
+    label.style.cssText="display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #b9dcb9;border-radius:13px;padding:11px 12px;font-weight:800;font-size:15px";
+    let cb=document.createElement("input");cb.type="checkbox";cb.checked=true;
+    cb.dataset.idx=i;cb.style.cssText="width:22px;height:22px;accent-color:#2e9e4f";
+    let span=document.createElement("span");
+    span.textContent=a.name+" · "+a.dur.toFixed(1).replace(".",",")+"s · "+a.mapped+"/15 ossos";
+    label.appendChild(cb);label.appendChild(span);list.appendChild(label);
+  });
+  modal.classList.remove("hidden");
+}
+(function(){
+  let btn=ne("importAnimBtn"),input=ne("importAnimFile");
+  if(!btn||!input)return;
+  btn.addEventListener("click",()=>input.click());
+  input.addEventListener("change",async()=>{
+    let file=input.files&&input.files[0];input.value="";
+    if(!file)return;
+    try{
+      vt("Lendo animações de "+file.name+" 🎬");
+      let parsed=parseAnimFile(await file.arrayBuffer(),file.name);
+      let anims=parsed.json.animations||[];
+      if(!anims.length){vt("Esse arquivo não tem animações 😕");ur("O arquivo "+file.name+" não traz animações. Abre um GLB que já venha animado 🎬");return;}
+      let converted=anims.map(a=>convertImportedAnim(parsed.json,parsed.bin,a)).filter(Boolean);
+      if(!converted.length){vt("Não achei ossos conhecidos nesse arquivo 😕");return;}
+      openImportAnimModal(file.name,converted);
+    }catch(e){
+      console.warn("importar animações falhou",e);
+      vt("Não consegui ler esse arquivo 😕 Usa um .glb com animações");
+    }
+  });
+  ne("importAnimCancel").addEventListener("click",()=>{
+    ne("importAnimModal").classList.add("hidden");pendingImportAnims=null;});
+  ne("importAnimModal").addEventListener("pointerdown",e=>{
+    if(e.target.id==="importAnimModal"){e.target.classList.add("hidden");pendingImportAnims=null;}});
+  ne("importAnimOk").addEventListener("click",()=>{
+    if(!pendingImportAnims)return;
+    let chosen=[...ne("importAnimList").querySelectorAll("input:checked")]
+      .map(cb=>pendingImportAnims[+cb.dataset.idx]).filter(Boolean);
+    ne("importAnimModal").classList.add("hidden");pendingImportAnims=null;
+    if(!chosen.length){vt("Nenhuma animação escolhida");return;}
+    if(typeof studio==="undefined"){vt("Estúdio ainda carregando 🐸");return;}
+    let firstIdx=studio.anims.length;
+    chosen.forEach(a=>{
+      let name=a.name,k=2;
+      while(studio.anims.some(x=>x.name===name))name=a.name+" "+(k++);
+      studio.anims.push({name:name.slice(0,28),dur:a.dur,loop:true,keys:a.keys,lib:null});
+    });
+    studio.cur=firstIdx;studio.selKey=-1;studio.time=0;
+    if(typeof studioSave==="function")studioSave();
+    if(typeof studioRender==="function")studioRender();
+    if(typeof studioSelectAnim==="function")studioSelectAnim(firstIdx);
+    ur("Importei "+chosen.length+" animação(ões) 🎬 Já estão no ANIMAR: aperta ▶ pra tocar, TESTAR pra ver no modelo e EXPORTAR leva junto.");
+    vt("Animações importadas 🎬 "+chosen.map(a=>a.name).join(", "));
+  });
+})();
+
+
 function manualRequireWeights(action){
   return true; // v24: pesos automaticos, nada bloqueia
 }
@@ -6699,7 +7107,7 @@ function limpaZoomExit(){
   let r=FsDo,p=FsUo;FsDo=null;FsUo=null;
   animateCamera(r,p);
 }
-ne("cleanBtn").onclick=()=>ko(!0);ne("showBtnsBtn").onclick=()=>ko(!1);ne("cleanPrev").onclick=()=>Kn(yt-1,!0,!0);ne("cleanNext").onclick=()=>Kn(yt+1,!0,!0);ll();function Cs(i){i.x=Lt.clamp(i.x,-1.15,1.15),i.y=Lt.clamp(i.y,.02,2.05),i.z=Lt.clamp(i.z,-.85,.85)}var bn=new Map,It=null,Oo=new vn,In=null,fr=0,gr=null,Ho=null,Qc=null,pr=!1,el={x:0,y:0},_r=null,Ts=null,tl=0,pi=null,hr=new wo;function Xo(i){let e=i.pos.clone().project(Dt);return{x:(e.x*.5+.5)*innerWidth,y:(-e.y*.5+.5)*innerHeight,behind:e.z>1}}function rx(i,e){let t=null,n=1e9;return Ye.forEach((s,r)=>{if(!jointActive(s))return;let o=Xo(Xe[s.id]);if(o.behind)return;let a=Math.hypot(o.x-i,o.y-e),c=r===yt?a*.68:a;a<78&&c<n&&(n=c,t=r)}),t}function ox(i,e){let t=new Ne(i/innerWidth*2-1,-(e/innerHeight)*2+1);if(hr.setFromCamera(t,Dt),gi&&Zt){let s=performance.now();if(s-tl>=18||!pi){tl=s;let r=hr.intersectObject(Zt,!1);if(r.length){let o=Zt.worldToLocal(r[0].point.clone());o.addScaledVector(hr.ray.direction,.032),Cs(o),pi=o;let a=Dt.getWorldDirection(new C).negate();return Oo.setFromNormalAndCoplanarPoint(a,o),o.clone()}pi=null}else if(pi){let r=new C;return hr.ray.intersectPlane(Oo,r)?(Cs(r),r):pi.clone()}}let n=new C;return hr.ray.intersectPlane(Oo,n)?(Cs(n),n):null}var xr=ne("loupe"),Zc=ne("loupeCanvas").getContext("2d");function ax(){ne("loupeLabel").textContent=Ye[yt].name,xr.classList.add("show")}function Ju(){xr.classList.remove("show")}function cx(){if(!It)return;let i=Xo(It),e=150,t=12;xr.style.left=(i.x<innerWidth/2?innerWidth-e-t:t)+"px";let n=ne("top").getBoundingClientRect();xr.style.top=(Vi?64:Math.max(n.bottom+8,Math.min(n.bottom+8,ne("bottom").getBoundingClientRect().top-e-8)))+"px",ne("loupeLabel").textContent=Ye[yt].name;let s=qt.width/innerWidth,r=132,o=(i.x-r/2)*s,a=(i.y-r/2)*s,c=r*s,l=r*s,h=0,u=0,d=320,m=320;o<0&&(h=-o/c*320,d=320-h,o=0),a<0&&(u=-a/l*320,m=320-u,a=0),o+c>qt.width&&(d=(qt.width-o)/c*320),a+l>qt.height&&(m=(qt.height-a)/l*320),Zc.fillStyle="#173a4d",Zc.fillRect(0,0,320,320);try{Zc.drawImage(qt,o,a,Math.min(c,qt.width-o),Math.min(l,qt.height-a),h,u,d,m)}catch{}}qt.addEventListener("pointerdown",i=>{try{qt.setPointerCapture(i.pointerId)}catch{}if(bn.set(i.pointerId,{x:i.clientX,y:i.clientY}),bn.size===2){let[e,t]=[...bn.values()];fr=Math.hypot(e.x-t.x,e.y-t.y),It=null,gr=null,In=null,Ho=null,Ju();return}if(!(bn.size>2)){if(!dt&&document.body.dataset.page!=="modelo"){let e=rx(i.clientX,i.clientY);if(e!==null){Kn(e,!0,!1),It=Xe[Ye[e].id],gr=i.pointerId,Qc={x:i.clientX,y:i.clientY},Ts={x:i.clientX,y:i.clientY},pr=!1;let t=Xo(It);el={x:t.x-i.clientX,y:t.y-i.clientY},_r=It.pos.clone(),pi=null,tl=0;let n=Dt.getWorldDirection(new C).negate();Oo.setFromNormalAndCoplanarPoint(n,It.pos),ax();return}}Yt=null,In={x:i.clientX,y:i.clientY},Ho=i.pointerId}});qt.addEventListener("pointermove",i=>{if(bn.has(i.pointerId)){if(bn.set(i.pointerId,{x:i.clientX,y:i.clientY}),bn.size===2){let[e,t]=[...bn.values()],n=Math.hypot(e.x-t.x,e.y-t.y);fr>0&&n>0&&(Rt=Lt.clamp(Rt*fr/n,2.2,14),An()),fr=n;return}if(It&&i.pointerId===gr){if(Ts&&Math.hypot(i.clientX-Ts.x,i.clientY-Ts.y)>90){Ts={x:i.clientX,y:i.clientY};return}Ts={x:i.clientX,y:i.clientY};let e=i.clientX+el.x,t=i.clientY+el.y,n=ox(e,t);n&&(!pr&&Math.hypot(i.clientX-Qc.x,i.clientY-Qc.y)>3&&(yr(),pr=!0),pr&&(_r.copy(n),It.pos.lerp(_r,.68),Cs(It.pos),nl(It),Dn(),gn()));return}if(In&&i.pointerId===Ho){if(Math.hypot(i.clientX-In.x,i.clientY-In.y)>90){In={x:i.clientX,y:i.clientY};return}En-=(i.clientX-In.x)*.009,Gi=Lt.clamp(Gi+(i.clientY-In.y)*.006,-.25,1.05),In={x:i.clientX,y:i.clientY},An()}}});function $u(i){let e=It&&i.pointerId===gr;e&&pr&&_r&&(It.pos.copy(_r),Vo(It)),bn.delete(i.pointerId),bn.size<2&&(fr=0),(e||bn.size<=1)&&(It=null,gr=null,In=null,Ho=null,Ju())}qt.addEventListener("pointerup",$u);qt.addEventListener("pointercancel",$u);
+ne("cleanBtn").onclick=()=>ko(!0);ne("showBtnsBtn").onclick=()=>ko(!1);ne("cleanPrev").onclick=()=>Kn(yt-1,!0,!0);ne("cleanNext").onclick=()=>Kn(yt+1,!0,!0);ll();function Cs(i){i.x=Lt.clamp(i.x,-1.15,1.15),i.y=Lt.clamp(i.y,.02,2.05),i.z=Lt.clamp(i.z,-.85,.85)}var bn=new Map,It=null,Oo=new vn,In=null,fr=0,gr=null,Ho=null,Qc=null,pr=!1,el={x:0,y:0},_r=null,Ts=null,tl=0,pi=null,hr=new wo;function Xo(i){let e=i.pos.clone().project(Dt);return{x:(e.x*.5+.5)*innerWidth,y:(-e.y*.5+.5)*innerHeight,behind:e.z>1}}function rx(i,e){let t=null,n=1e9;return Ye.forEach((s,r)=>{if(!jointActive(s))return;let o=Xo(Xe[s.id]);if(o.behind)return;let a=Math.hypot(o.x-i,o.y-e),c=r===yt?a*.68:a;a<78&&c<n&&(n=c,t=r)}),t}function ox(i,e){let t=new Ne(i/innerWidth*2-1,-(e/innerHeight)*2+1);if(hr.setFromCamera(t,Dt),gi&&Zt){let s=performance.now();if(s-tl>=18||!pi){tl=s;let r=hr.intersectObject(Zt,!1);if(r.length){let o=Zt.worldToLocal(r[0].point.clone());o.addScaledVector(hr.ray.direction,.032),Cs(o),pi=o;let a=Dt.getWorldDirection(new C).negate();return Oo.setFromNormalAndCoplanarPoint(a,o),o.clone()}pi=null}else if(pi){let r=new C;return hr.ray.intersectPlane(Oo,r)?(Cs(r),r):pi.clone()}}let n=new C;return hr.ray.intersectPlane(Oo,n)?(Cs(n),n):null}var xr=ne("loupe"),Zc=ne("loupeCanvas").getContext("2d");function ax(){ne("loupeLabel").textContent=Ye[yt].name,xr.classList.add("show")}function Ju(){xr.classList.remove("show")}function cx(){if(!It)return;let i=Xo(It),e=150,t=12;xr.style.left=(i.x<innerWidth/2?innerWidth-e-t:t)+"px";let n=ne("top").getBoundingClientRect();xr.style.top=(Vi?64:Math.max(n.bottom+8,Math.min(n.bottom+8,ne("bottom").getBoundingClientRect().top-e-8)))+"px",ne("loupeLabel").textContent=Ye[yt].name;let s=qt.width/innerWidth,r=132,o=(i.x-r/2)*s,a=(i.y-r/2)*s,c=r*s,l=r*s,h=0,u=0,d=320,m=320;o<0&&(h=-o/c*320,d=320-h,o=0),a<0&&(u=-a/l*320,m=320-u,a=0),o+c>qt.width&&(d=(qt.width-o)/c*320),a+l>qt.height&&(m=(qt.height-a)/l*320),Zc.fillStyle="#173a4d",Zc.fillRect(0,0,320,320);try{Zc.drawImage(qt,o,a,Math.min(c,qt.width-o),Math.min(l,qt.height-a),h,u,d,m)}catch{}}qt.addEventListener("pointerdown",i=>{try{qt.setPointerCapture(i.pointerId)}catch{}if(bn.set(i.pointerId,{x:i.clientX,y:i.clientY}),bn.size===2){let[e,t]=[...bn.values()];fr=Math.hypot(e.x-t.x,e.y-t.y),It=null,gr=null,In=null,Ho=null,Ju();return}if(!(bn.size>2)){if(!dt&&document.body.dataset.page!=="modelo"){let e=rx(i.clientX,i.clientY);if(e!==null){Kn(e,!0,!1),It=Xe[Ye[e].id],gr=i.pointerId,Qc={x:i.clientX,y:i.clientY},Ts={x:i.clientX,y:i.clientY},pr=!1;let t=Xo(It);el={x:t.x-i.clientX,y:t.y-i.clientY},_r=It.pos.clone(),pi=null,tl=0;let n=Dt.getWorldDirection(new C).negate();Oo.setFromNormalAndCoplanarPoint(n,It.pos),ax();return}}Yt=null,In={x:i.clientX,y:i.clientY},Ho=i.pointerId}});qt.addEventListener("pointermove",i=>{if(bn.has(i.pointerId)){if(bn.set(i.pointerId,{x:i.clientX,y:i.clientY}),bn.size===2){let[e,t]=[...bn.values()],n=Math.hypot(e.x-t.x,e.y-t.y);fr>0&&n>0&&!(window.__pfCamLocked&&__pfCamLocked())&&(Rt=Lt.clamp(Rt*fr/n,2.2,14),An()),fr=n;return}if(It&&i.pointerId===gr){if(Ts&&Math.hypot(i.clientX-Ts.x,i.clientY-Ts.y)>90){Ts={x:i.clientX,y:i.clientY};return}Ts={x:i.clientX,y:i.clientY};let e=i.clientX+el.x,t=i.clientY+el.y,n=ox(e,t);n&&(!pr&&Math.hypot(i.clientX-Qc.x,i.clientY-Qc.y)>3&&(yr(),pr=!0),pr&&(_r.copy(n),It.pos.lerp(_r,.68),Cs(It.pos),nl(It),Dn(),gn()));return}if(In&&i.pointerId===Ho){if(Math.hypot(i.clientX-In.x,i.clientY-In.y)>90){In={x:i.clientX,y:i.clientY};return}(window.__pfCamLocked&&__pfCamLocked())||(En-=(i.clientX-In.x)*.009,Gi=Lt.clamp(Gi+(i.clientY-In.y)*.006,-.25,1.05),An()),In={x:i.clientX,y:i.clientY}}}});function $u(i){let e=It&&i.pointerId===gr;e&&pr&&_r&&(It.pos.copy(_r),Vo(It)),bn.delete(i.pointerId),bn.size<2&&(fr=0),(e||bn.size<=1)&&(It=null,gr=null,In=null,Ho=null,Ju())}qt.addEventListener("pointerup",$u);qt.addEventListener("pointercancel",$u);
 /* v15: swipe vertical rapido limpa/mostra a tela sem conflitar com
    arrastar bolinha, girar o modelo ou pinca de zoom. */
 var swipeHintEl=ne("swipeHint"),swipeUsed=false,swipeTrack=null,swipePointers=new Set();
@@ -6752,6 +7160,7 @@ function swipeTry(e,final){
   return true;
 }
 document.addEventListener("pointerdown",e=>{
+  if(window.__pfCamLocked&&__pfCamLocked())return;
   if(document.body.dataset.page==="animar")return;
   swipePointers.add(e.pointerId);
   if(swipePointers.size>1){swipeTrack=null;return} // pinca: nunca e swipe
@@ -6778,7 +7187,7 @@ function swipeEnd(e){
 }
 document.addEventListener("pointerup",swipeEnd);
 document.addEventListener("pointercancel",swipeEnd);
-qt.addEventListener("wheel",i=>{i.preventDefault(),Rt=Lt.clamp(Rt*(i.deltaY>0?1.1:.9),2.2,14),An()},{passive:!1});var hl=Ye.filter(i=>i.parent);function effJointPos(id){
+qt.addEventListener("wheel",i=>{i.preventDefault();if(window.__pfCamLocked&&__pfCamLocked())return;Rt=Lt.clamp(Rt*(i.deltaY>0?1.1:.9),2.2,14),An()},{passive:!1});var hl=Ye.filter(i=>i.parent);function effJointPos(id){
   let p=Xe[id].pos;
   if(useOrigWeights&&origJointPos&&(id==='peE'||id==='peD')){
     let o=origJointPos[id==='peE'?11:14];
@@ -7409,6 +7818,7 @@ window.addEventListener("pointermove",e=>{
     let d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
     let mx=(pts[0].x+pts[1].x)/2,my=(pts[0].y+pts[1].y)/2;
     let ang=Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x);
+    if(window.__pfCamLocked&&__pfCamLocked()){paintPinch={d:d,mx:mx,my:my,ang:ang};return;}
     if(paintPinch.d>0&&d>0)Rt=Lt.clamp(Rt*paintPinch.d/d,1.05,14);
     // arrastar com dois dedos move a camera (pan no plano da tela)
     let worldPerPx=2*Rt*Math.tan((Dt.fov||45)*Math.PI/360)/innerHeight;
@@ -7427,6 +7837,7 @@ window.addEventListener("pointermove",e=>{
   }
   if(!paintStroke||paintStroke.id!==e.pointerId)return;
   if(paintStroke.rotate){
+    if(window.__pfCamLocked&&__pfCamLocked()){paintStroke.x=e.clientX;paintStroke.y=e.clientY;return;}
     En-=(e.clientX-paintStroke.x)*0.009;
     Gi=Lt.clamp(Gi+(e.clientY-paintStroke.y)*0.006,-0.25,1.05);
     paintStroke.x=e.clientX;paintStroke.y=e.clientY;
@@ -7610,13 +8021,13 @@ function lxCalculated(){
     let pos=0,neg=0;
     for(let i=0;i<n;i++){
       let x=fn[i*3],y=fn[i*3+1],z=fn[i*3+2];
-      if(y>foot.y+.05*sc||y<foot.y-.19*sc||Math.abs(x-foot.x)>.15*sc||x*side<-.025*sc)continue;
+      if(y>foot.y+.05*sc||y<foot.y-.19*sc||Math.abs(x-foot.x)>.15*sc||(x-q.x)*side<-.025*sc)continue;
       pos=Math.max(pos,z-foot.z);neg=Math.max(neg,foot.z-z);
     }
     let dir=pos>=neg?1:-1;
     return {dir,toe:Lt.clamp(Math.max(pos,neg),.10*sc,.34*sc),heel:Lt.clamp(Math.min(pos,neg),.03*sc,.17*sc)};
   };
-  let footE=effJointPos('peE'),footD=effJointPos('peD'),geomE=footGeom(footE,1),geomD=footGeom(footD,-1);
+  let footE=effJointPos('peE'),footD=effJointPos('peD');let sideE=Math.sign(P('ombroE').x-q.x)||1,sideD=-sideE;let frontS=Math.sign(((footE.z+footD.z)/2)-q.z)||1;let geomE=footGeom(footE,sideE),geomD=footGeom(footD,sideD);
   let footSeg=(foot,g)=>{let y=Math.max((gt?gt.min.y:0)+.018*sc,foot.y-.035*sc);
     return {a:[foot.x,y,foot.z-g.dir*g.heel],b:[foot.x,y,foot.z+g.dir*g.toe]};};
   let segFootE=footSeg(footE,geomE),segFootD=footSeg(footD,geomD);
@@ -7643,8 +8054,8 @@ function lxCalculated(){
     sgm.dx=sgm.b[0]-sgm.a[0];sgm.dy=sgm.b[1]-sgm.a[1];sgm.dz=sgm.b[2]-sgm.a[2];
     sgm.len2=Math.max(sgm.dx*sgm.dx+sgm.dy*sgm.dy+sgm.dz*sgm.dz,1e-8);
   }
-  let shoulderX=Math.max(Math.abs(P('ombroE').x),Math.abs(P('ombroD').x),.16*sc);
-  let legX=Math.max(Math.abs(P('pernaE').x),Math.abs(P('pernaD').x),.07*sc);
+  let shoulderX=Math.max(Math.abs(P('ombroE').x-q.x),Math.abs(P('ombroD').x-q.x),.16*sc);
+  let legX=Math.max(Math.abs(P('pernaE').x-q.x),Math.abs(P('pernaD').x-q.x),.07*sc);
   let full=new Float32Array(n*Ye.length);
   let armE=[3,4,5],armD=[6,7,8],legE=[9,10,11],legD=[12,13,14];
   for(let i=0;i<n;i++){
@@ -7659,21 +8070,21 @@ function lxCalculated(){
     // Travas anatomicas: e isso que impede cabeca/tronco/capa de serem
     // puxados pelos bracos e pernas so por estarem perto na T-pose.
     let mul=(list,f)=>{for(let j of list)scores[j]*=f;};
-    if(x<-0.035*sc)mul([...armE,...legE],0.001);
-    if(x> 0.035*sc)mul([...armD,...legD],0.001);
-    if(Math.abs(x)<shoulderX*.58)mul([...armE,...armD],0.002);       // centro nao e braco
+    if((x-q.x)*sideE<-0.035*sc)mul([...armE,...legE],0.001);
+    if((x-q.x)*sideD<-0.035*sc)mul([...armD,...legD],0.001);
+    if(Math.abs(x-q.x)<shoulderX*.58)mul([...armE,...armD],0.002);       // centro nao e braco
     if(y>neck[1]+.01*sc)mul([...armE,...armD,...legE,...legD],0.0005); // acima do pescoco nao e braco/perna
     if(y>q.y+.05*sc)mul([...legE,...legD],0.001);                      // perna nao puxa tronco/cabeca
     if(y<neck[1]-.12*sc)scores[2]*=0.002;                              // cabeca nao puxa corpo
-    if(Math.abs(x)>shoulderX*1.08&&y>pe.y-.16*sc){scores[0]*=0.01;scores[1]*=0.01;scores[2]*=0.001;}
+    if(Math.abs(x-q.x)>shoulderX*1.08&&y>pe.y-.16*sc){scores[0]*=0.01;scores[1]*=0.01;scores[2]*=0.001;}
     if(y<q.y-.20*sc){scores[1]*=0.01;scores[2]*=0.0005;}
     // Capa/costas: atras, no centro, abaixo do pescoco -> segue o tronco.
-    if(z<-0.085*sc&&y<neck[1]&&Math.abs(x)<shoulderX*.92){
+    if((z-q.z)*frontS<-0.085*sc&&y<neck[1]&&Math.abs(x-q.x)<shoulderX*.92){
       mul([...armE,...armD,...legE,...legD],0.001);scores[2]*=0.001;
       scores[0]*=1.6;scores[1]*=1.6;
     }
     // Saia/centro entre as pernas segue o quadril, nao uma perna so.
-    if(y<q.y&&Math.abs(x)<legX*.5&&z>=-0.085*sc)mul([...legE,...legD],0.02);
+    if(y<q.y&&Math.abs(x-q.x)<legX*.5&&(z-q.z)*frontS>=-0.085*sc)mul([...legE,...legD],0.02);
     // Cabeca rigida acima do pescoco (capacete incluso).
     if(y>neck[1]){
       for(let j=0;j<Ye.length;j++)if(j!==2)scores[j]*=0.003;
@@ -7737,8 +8148,8 @@ function lxCalculated(){
   // o pe comanda quase 100%. A mistura com a canela acontece numa faixa curta
   // acima do tornozelo. Vale pros pesos calculados, pros originais e pro export.
   let footDefs=[
-    {foot:footE,side:1,geom:geomE,chain:legE,other:legD},
-    {foot:footD,side:-1,geom:geomD,chain:legD,other:legE}
+    {foot:footE,side:sideE,geom:geomE,chain:legE,other:legD},
+    {foot:footD,side:sideD,geom:geomD,chain:legD,other:legE}
   ];
   let smooth01=v=>{v=Lt.clamp(v,0,1);return v*v*(3-2*v);};
   for(let i=0;i<n;i++){
@@ -7746,7 +8157,7 @@ function lxCalculated(){
     for(let def of footDefs){
       let f=def.foot,g=def.geom;
       let lateral=Math.abs(x-f.x),forward=(z-f.z)*g.dir,height=y-f.y;
-      if(x*def.side<-.018*sc||lateral>.14*sc)continue;
+      if((x-q.x)*def.side<-.018*sc||lateral>.14*sc)continue;
       if(forward<-g.heel-.04*sc||forward>g.toe+.04*sc)continue;
       if(height<-.19*sc)continue;
       // Vizinhanca eliptica do segmento calcanhar->ponta: nao captura capa,
@@ -7913,7 +8324,7 @@ function dx(i){
   mr.scale.setScalar(Lt.clamp(1-p.jump*.45,.6,1));
   mr.material.opacity=.34*Lt.clamp(1-p.jump*.8,.45,1);
 }
-ne("testPageBtn").onclick=()=>{if(poseAnimating||tposeAnimating){vt("Espera a pose terminar ✋");return}if(!_i){vt("Espera a personagem carregar \u{1F438}");return}if(!dt&&!manualRequireWeights("testar"))return;if(!dt){testReturnClean=Vi,dt=!0,lx(),zu=performance.now()/1e3,clipState?playClipKind(kt&&!kt.imported?'walk':'bones'):0,document.body.classList.add("testing"),Vi||ko(!0,!0),ne("testPageBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>PARAR',ne("testPageBtn").classList.add("stop"),ne("cleanTestBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>PARAR',ne("cleanTestBtn").classList.add("stop")}else{let returnClean=testReturnClean;dt=!1,clipState&&(resetClipNodes(),clipState.group.visible=false,Zt&&(Zt.visible=true)),ux(),document.body.classList.remove("testing"),ne("testPageBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>TESTAR AGORA',ne("testPageBtn").classList.remove("stop"),ne("cleanTestBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>TESTAR',ne("cleanTestBtn").classList.remove("stop"),returnClean||ko(!1,!0),testReturnClean=null,vt("Volta a arrastar as bolinhas \u{1F9B4}")}gn(),Dn()};ne("cleanTestBtn").onclick=()=>ne("testPageBtn").click();function fx(){let i={};for(let t of Ye)i[t.id]=Xe[t.id].pos.toArray().map(n=>+n.toFixed(4));let e=kt.imported?kt.fileName:"embutido (modelo de exemplo)";return{jogo:"modelo de exemplo",editor:"puppet-frog-v84-manual",versao:84,modeloArquivo:e,modelo:{arquivo:e,importado:kt.imported,tamanhoBytes:kt.sizeBytes,triangulos:kt.triangles,veioComRig:kt.hasRig,orientacao:kt.orientation,rotacoesModelo:kt.rotations||0,decimado:!!kt.decimated,pesosOriginais:!!origFi,usandoPesosOriginais:!!(origFi&&useOrigWeights),coberturaPesosOriginais:+origCoverage.toFixed(3)},modo:"manual",juntasColocadas:[...manualPlaced],pesos:{calculados:manualBaseCalculated,pintados:manualPainted,doModelo:manualOriginalUsed},pintura:{verticesPintados:typeof paintMask!=='undefined'&&paintMask?paintMask.reduce((a,b)=>a+b,0):0},...poseSaveData(),studio:typeof studioSaveData==="function"?studioSaveData():null,juntasAntesTPose:tposeBase?(poseOriginalJoints||tposeAntesJoints):null,coordenadas:"modelo: p\xE9s y=0, centro x/z=0, frente +Z, E=esquerda da personagem",alturaModelo:gt?+(gt.max.y-gt.min.y).toFixed(4):null,juntas:i,salvoEm:new Date().toISOString()}}var Ps="";ne("saveBtn").onclick=()=>{if(dt)return;let i=fx();Ps=JSON.stringify(i,null,2);try{localStorage.setItem(Fu(),Ps)}catch{}ne("jsonOut").value=Ps,ne("saveModal").classList.remove("hidden")};ne("closeSave").onclick=()=>ne("saveModal").classList.add("hidden");ne("saveModal").addEventListener("pointerdown",i=>{i.target.id==="saveModal"&&ne("saveModal").classList.add("hidden")});ne("copyBtn").onclick=async()=>{let i=Ps||ne("jsonOut").value;try{await navigator.clipboard.writeText(i),vt("Copiado! Cola na conversa \u{1F4CB}")}catch{let t=ne("jsonOut");t.focus(),t.select(),t.setSelectionRange(0,i.length);let n=!1;try{n=document.execCommand("copy")}catch{}vt(n?"Copiado! Cola na conversa \u{1F4CB}":"Segura o texto e toca em Copiar \u{1F4CB}")}};ne("downloadBtn").onclick=()=>{let nome=kt.imported?"ossos-"+kt.fileName.replace(/\.(glb|gltf)$/i,"").replace(/[^\w.-]+/g,"_")+".json":"ossos.json";window.__pfSaveFile(Ps||ne("jsonOut").value,nome,"application/json").then(m=>vt(m)).catch(()=>vt("Não consegui salvar o JSON 😕 Usa o COPIAR 📋"))};var px=new To;function mx(){if(!zi)return;let i=Math.min(1,(performance.now()-zi.start)/zi.dur),e=1-Math.pow(1-i,3);pn.lerpVectors(zi.from,zi.to,e),i>=1&&(zi=null),An()}function ju(){requestAnimationFrame(ju);if(document.body.dataset.page==='criar'&&!dt)return;Z_(),mx();let i=px.elapsedTime;dt&&_i?(clipState&&clipState.mode==='clip'?clipTick(performance.now()/1e3):dx(performance.now()/1e3-zu)):_i&&(Ls.position.y=Math.sin(i*2.1)*.012),Dn(),vr.render(mn,Dt),It&&cx()}
+ne("testPageBtn").onclick=()=>{if(poseAnimating||tposeAnimating){vt("Espera a pose terminar ✋");return}if(!_i){vt("Espera a personagem carregar \u{1F438}");return}if(!dt&&!manualRequireWeights("testar"))return;if(!dt){testReturnClean=Vi,dt=!0,lx(),zu=performance.now()/1e3,clipState?playClipKind(kt&&!kt.imported?'walk':'bones'):0,document.body.classList.add("testing"),Vi||ko(!0,!0),ne("testPageBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>PARAR',ne("testPageBtn").classList.add("stop"),ne("cleanTestBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>PARAR',ne("cleanTestBtn").classList.add("stop")}else{let returnClean=testReturnClean;dt=!1,clipState&&(resetClipNodes(),clipState.group.visible=false,Zt&&(Zt.visible=true)),ux(),document.body.classList.remove("testing"),ne("testPageBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>TESTAR AGORA',ne("testPageBtn").classList.remove("stop"),ne("cleanTestBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>TESTAR',ne("cleanTestBtn").classList.remove("stop"),returnClean||ko(!1,!0),testReturnClean=null,vt("Volta a arrastar as bolinhas \u{1F9B4}")}gn(),Dn()};ne("cleanTestBtn").onclick=()=>ne("testPageBtn").click();function fx(){let i={};for(let t of Ye)i[t.id]=Xe[t.id].pos.toArray().map(n=>+n.toFixed(4));let e=kt.imported?kt.fileName:"embutido (modelo de exemplo)";return{jogo:"modelo de exemplo",editor:"puppet-frog-v84-manual",versao:84,modeloArquivo:e,modelo:{arquivo:e,importado:kt.imported,tamanhoBytes:kt.sizeBytes,triangulos:kt.triangles,veioComRig:kt.hasRig,orientacao:kt.orientation,rotacoesModelo:kt.rotations||0,decimado:!!kt.decimated,pesosOriginais:!!origFi,usandoPesosOriginais:!!(origFi&&useOrigWeights),coberturaPesosOriginais:+origCoverage.toFixed(3)},modo:"manual",juntasColocadas:[...manualPlaced],pesos:{calculados:manualBaseCalculated,pintados:manualPainted,doModelo:manualOriginalUsed},pintura:{verticesPintados:typeof paintMask!=='undefined'&&paintMask?paintMask.reduce((a,b)=>a+b,0):0},...poseSaveData(),studio:typeof studioSaveData==="function"?studioSaveData():null,juntasAntesTPose:tposeBase?(poseOriginalJoints||tposeAntesJoints):null,coordenadas:"modelo: p\xE9s y=0, centro x/z=0, frente +Z, E=esquerda da personagem",alturaModelo:gt?+(gt.max.y-gt.min.y).toFixed(4):null,juntas:i,salvoEm:new Date().toISOString()}}var Ps="";ne("saveBtn").onclick=()=>{if(dt)return;let i=fx();Ps=JSON.stringify(i,null,2);try{localStorage.setItem(Fu(),Ps)}catch{}ne("jsonOut").value=Ps,ne("saveModal").classList.remove("hidden")};ne("closeSave").onclick=()=>ne("saveModal").classList.add("hidden");ne("saveModal").addEventListener("pointerdown",i=>{i.target.id==="saveModal"&&ne("saveModal").classList.add("hidden")});ne("copyBtn").onclick=async()=>{let i=Ps||ne("jsonOut").value;try{await navigator.clipboard.writeText(i),vt("Copiado! Cola na conversa \u{1F4CB}")}catch{let t=ne("jsonOut");t.focus(),t.select(),t.setSelectionRange(0,i.length);let n=!1;try{n=document.execCommand("copy")}catch{}vt(n?"Copiado! Cola na conversa \u{1F4CB}":"Segura o texto e toca em Copiar \u{1F4CB}")}};ne("downloadBtn").onclick=()=>{let nome=kt.imported?"ossos-"+kt.fileName.replace(/\.(glb|gltf)$/i,"").replace(/[^\w.-]+/g,"_")+".json":"ossos.json";window.__pfSaveFile(Ps||ne("jsonOut").value,nome,"application/json").then(m=>vt(m)).catch(()=>vt("Não consegui salvar o JSON 😕 Usa o COPIAR 📋"))};var px=new To;function mx(){if(!zi)return;let i=Math.min(1,(performance.now()-zi.start)/zi.dur),e=1-Math.pow(1-i,3);pn.lerpVectors(zi.from,zi.to,e),i>=1&&(zi=null),An()}function ju(){requestAnimationFrame(ju);if(document.body.dataset.page==='criar'&&!dt){let _tw=!!Yt;Z_();if(_tw)vr.render(mn,Dt);return}Z_(),mx();let i=px.elapsedTime;dt&&_i?(clipState&&clipState.mode==='clip'?clipTick(performance.now()/1e3):dx(performance.now()/1e3-zu)):_i&&(Ls.position.y=Math.sin(i*2.1)*.012),Dn(),vr.render(mn,Dt),It&&cx()}
 function decodeDataUri(uri){let m=/^data:([^;,]+)?(;base64)?,([\s\S]*)$/.exec(uri||"");if(!m)throw new Error("externo");let mime=m[1]||"application/octet-stream",bytes;if(m[2]){let bin=atob(m[3].replace(/\s/g,""));bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)}else bytes=new TextEncoder().encode(decodeURIComponent(m[3]));return{mime,bytes}}
 function parseGltfFile(buf){let json;try{json=JSON.parse(new TextDecoder().decode(buf))}catch{throw new Error("sem-json")}let bin=null,buffers=json.buffers||[];if(buffers.length){let b=buffers[0];if(b.uri&&b.uri.indexOf("data:")===0)bin=decodeDataUri(b.uri).bytes;else if(b.uri)throw new Error("externo");if(buffers.length>1&&buffers.some((x,i)=>i>0&&x.uri&&x.uri.indexOf("data:")!==0))throw new Error("externo")}if((json.bufferViews||[]).some(v=>(v.buffer||0)!==0))throw new Error("externo");return{json,bin}}
 function estimateTriangles(json){let total=0;for(let mesh of json.meshes||[])for(let prim of mesh.primitives||[]){let acc=prim.indices!==void 0?(json.accessors||[])[prim.indices]:(json.accessors||[])[prim.attributes&&prim.attributes.POSITION];if(acc&&acc.count)total+=Math.floor(acc.count/3)}return total}
@@ -8650,7 +9061,7 @@ function studioLoad(){
     if(raw){
       let data=JSON.parse(raw);
       if(data&&Array.isArray(data.anims)&&data.anims.length){
-        studio.anims=data.anims.filter(a=>a&&Array.isArray(a.keys)).map(a=>({
+        studio.anims=data.anims.filter(a=>a&&Array.isArray(a.keys)&&['cair','acenar','atacar','dancar','girar','chutar','sentar','deitar'].indexOf(a.lib)<0).map(a=>({
           name:String(a.name||"Animação").slice(0,28),lib:a.lib||null,
           dur:Math.min(12,Math.max(.4,+a.dur||2)),
           loop:a.loop!==false,
@@ -9090,6 +9501,7 @@ function studioLibraryPose(kind){
   return null;
 }
 function studioLibrary(kind){
+  if(["andar","correr","pular","parado"].indexOf(kind)<0)return false; /* v91: so basicas */
   if(!_i){vt("Espera o modelo carregar 🐸");return false;}
   let def=studioLibraryPose(kind);
   if(!def)return false;
@@ -9275,14 +9687,15 @@ window.addEventListener("pointermove",e=>{
   if(studioPointers.size===2){
     let pts=[...studioPointers.values()];
     let d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-    if(studioPinch>0&&d>0){Rt=Lt.clamp(Rt*studioPinch/d,2.2,14);An();}
+    if(studioPinch>0&&d>0&&!(window.__pfCamLocked&&__pfCamLocked())){Rt=Lt.clamp(Rt*studioPinch/d,2.2,14);An();}
     studioPinch=d;return;
   }
   if(!studioDrag||studioDrag.id!==e.pointerId)return;
   let dx=e.clientX-studioDrag.x,dy=e.clientY-studioDrag.y;
   studioDrag.x=e.clientX;studioDrag.y=e.clientY;
   if(studioDrag.orbit){
-    En-=dx*.009;Gi=Lt.clamp(Gi+dy*.006,-.25,1.05);An();return;
+    if(!(window.__pfCamLocked&&__pfCamLocked())){En-=dx*.009;Gi=Lt.clamp(Gi+dy*.006,-.25,1.05);An();}
+    return;
   }
   let ndc=new Ne(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
   hr.setFromCamera(ndc,Dt);
@@ -9981,8 +10394,417 @@ ne("ps2Btn").onclick=function(){ps2Set(!ps2Mode);};ps2Apply();
 })();
 
 
+
+/* ===== v90: FISICA / CORPO DE VERDADE nas animacoes =====
+   Lucas: "colocar fisica deixa os modelos como corpos de verdade".
+   Camada por cima de TODA pose do estudio (pronta, importada e manual)
+   e do TESTAR (procPose/dx):
+   1. Limites naturais das juntas: cotovelo/joelho so dobram pro lado
+      certo, ombro/quadril/pescoco dentro de faixa humana. Girar (yaw do
+      quadril) e deitar continuam livres.
+   2. Pes no chao: corpo nao afunda, pe de apoio apoia plano e firme.
+   3. Peso/inercia suave ao tocar: cabeca/bracos atrasam um pouquinho,
+      aterrissagem amortece (joelho dobra e o corpo assenta).
+   4. Colisao simples: mao/cotovelo nao atravessam o tronco, joelho nao
+      cruza pro outro lado.
+   Chave FÍSICA no ANIMAR e no TESTAR (padrao ligado, salva no aparelho).
+   Exportar usa a mesma pose corrigida (studioSample passa por aqui). */
+var pfPhysicsOn=true;
+try{pfPhysicsOn=localStorage.getItem("puppet-frog-fisica-v90")!=="0";}catch(e){}
+var pfPhysInfo={corrigidas:[],lift:0,colisoes:0,aterrissagem:0};
+var pfPhysState={pose:null,rootY:null,lastT:0,prevRootY:null,landing:0,prevFeet:null};
+/* limites em radianos (Euler XYZ local). Sinais conferidos no procPose:
+   joelho dobra com x+, cotovelo com x-, quadril/perna flexiona com x-. */
+var PF_LIMITS={
+  peito:{x:[-0.60,0.75],y:[-1.05,1.05],z:[-0.50,0.50]},
+  cabeca:{x:[-0.70,0.80],y:[-1.20,1.20],z:[-0.55,0.55]},
+  cotoveloE:{x:[-2.45,0.08],y:[-0.55,0.55],z:[-0.85,0.85]},
+  cotoveloD:{x:[-2.45,0.08],y:[-0.55,0.55],z:[-0.85,0.85]},
+  pernaE:{x:[-2.25,0.90],y:[-0.75,0.75],z:[-0.32,0.32]},
+  pernaD:{x:[-2.25,0.90],y:[-0.75,0.75],z:[-0.32,0.32]},
+  joelhoE:{x:[-0.05,2.40],y:[-0.30,0.30],z:[-0.30,0.30]},
+  joelhoD:{x:[-0.05,2.40],y:[-0.30,0.30],z:[-0.30,0.30]},
+  peE:{x:[-0.95,1.20],y:[-0.50,0.50],z:[-0.55,0.55]},
+  peD:{x:[-0.95,1.20],y:[-0.50,0.50],z:[-0.55,0.55]}
+};
+/* ombro e mao sao juntas "bola": limite pelo angulo total, sem travar eixo */
+var PF_BALL={ombroE:2.85,ombroD:2.85,maoE:1.30,maoD:1.30};
+function pfClamp(v,a,b){return v<a?a:v>b?b:v;}
+function pfEulerOf(q){var e=new xs();e.setFromQuaternion(q,"XYZ");return e;}
+function pfAddEuler(pose,id,dx,dy,dz){
+  var e=pfEulerOf(pose[id]);e.x+=dx||0;e.y+=dy||0;e.z+=dz||0;
+  pose[id].setFromEuler(e);
+}
+function pfRestPos(id){
+  try{return effJointPos(id);}catch(e){return Xe[id].pos;}
+}
+function pfSegDist(p,a,b){
+  var abx=b.x-a.x,aby=b.y-a.y,abz=b.z-a.z;
+  var t=((p.x-a.x)*abx+(p.y-a.y)*aby+(p.z-a.z)*abz)/
+        Math.max(1e-9,abx*abx+aby*aby+abz*abz);
+  t=pfClamp(t,0,1);
+  var dx=p.x-(a.x+abx*t),dy=p.y-(a.y+aby*t),dz=p.z-(a.z+abz*t);
+  return Math.sqrt(dx*dx+dy*dy+dz*dz);
+}
+/* Corrige uma pose (mapa id->quaternion) e o rootY. Nao mexe no original. */
+function pfConstrain(srcPose,rootY,opts){
+  var pose=studioIdentity(),corrigidas=[];
+  Ye.forEach(function(j){
+    if(srcPose&&srcPose[j.id])pose[j.id].copy(srcPose[j.id]);
+  });
+  rootY=rootY||0;
+  /* 1) limites naturais */
+  /* quadril: separa o giro (yaw livre, GIRAR) do inclinar, senao o
+     Euler de meia-volta vira x/z e o clamp quebra o giro */
+  (function(){
+    var q=pose.quadril;
+    var f=new C(0,0,1).applyQuaternion(q);
+    var yaw=Math.atan2(f.x,f.z);
+    var qYaw=new tn().setFromEuler(new xs(0,yaw,0,"XYZ"));
+    var rest=qYaw.clone().invert().multiply(q);
+    var e=pfEulerOf(rest),mudou=false;
+    var lim={x:[-0.85,1.65],y:[-0.35,0.35],z:[-0.55,0.55]};
+    ["x","y","z"].forEach(function(ax){
+      var v=pfClamp(e[ax],lim[ax][0],lim[ax][1]);
+      if(Math.abs(v-e[ax])>1e-4)mudou=true;
+      e[ax]=v;
+    });
+    if(mudou){
+      pose.quadril=qYaw.multiply(new tn().setFromEuler(e));
+      corrigidas.push("quadril");
+    }
+  })();
+  for(var id in PF_LIMITS){
+    var lim=PF_LIMITS[id],e=pfEulerOf(pose[id]),mudou=false;
+    ["x","y","z"].forEach(function(ax){
+      if(!lim[ax])return;
+      var v=pfClamp(e[ax],lim[ax][0],lim[ax][1]);
+      if(Math.abs(v-e[ax])>1e-4)mudou=true;
+      e[ax]=v;
+    });
+    if(mudou){pose[id].setFromEuler(e);corrigidas.push(id);}
+  }
+  for(var bid in PF_BALL){
+    var q=pose[bid],w=pfClamp(Math.abs(q.w),-1,1);
+    var ang=2*Math.acos(w);
+    if(ang>PF_BALL[bid]&&ang>1e-6){
+      var s=PF_BALL[bid]/ang;
+      pose[bid]=new tn().slerp(q,s);
+      corrigidas.push(bid);
+    }
+  }
+  /* 2) colisao simples com o tronco + joelho nao cruza */
+  var colisoes=0;
+  var ombE=pfRestPos("ombroE"),ombD=pfRestPos("ombroD");
+  var torsoR=Math.max(0.10,ombE.distanceTo(ombD)*0.5*0.68);
+  for(var iter=0;iter<18;iter++){
+    var pos=tposePosedPos(pose,rootY),mexeu=false;
+    /* posicoes no espaco do corpo: girando de costas (GIRAR), o joelho
+       esquerdo fica no x negativo do mundo e nao esta cruzando nada */
+    var qInv=poseGlobalFromLocal(pose).quadril.clone().invert();
+    var restHip=pfRestPos("quadril"),bp={};
+    Ye.forEach(function(j){
+      bp[j.id]=pos[j.id].clone().sub(pos.quadril)
+        .applyQuaternion(qInv).add(restHip);
+    });
+    ["E","D"].forEach(function(side){
+      /* v91: lado real da junta em repouso (modelo espelhado/de lado:
+         assumir E=+x empurrava as pernas pra fora sem parar) */
+      var restOm=pfRestPos("ombro"+side);
+      var sgn=Math.sign(restOm.x-restHip.x)||(side==="E"?1:-1);
+      ["cotovelo","mao"].forEach(function(part){
+        var p=pos[part+side];
+        if(!p)return;
+        var pb=bp[part+side];
+        if(pb.y<bp.quadril.y-0.12||pb.y>bp.cabeca.y+0.05)return;
+        var d=Math.min(pfSegDist(p,pos.quadril,pos.peito),
+                       pfSegDist(p,pos.peito,pos.cabeca));
+        var raio=part==="mao"?torsoR:torsoR*0.92;
+        if(d<raio){
+          pfAddEuler(pose,"ombro"+side,0,0,sgn*0.09);
+          mexeu=true;colisoes++;
+        }
+      });
+      var jk=bp["joelho"+side];
+      if(jk&&jk.y<bp.quadril.y-0.05){
+        var restK=pfRestPos("joelho"+side);
+        var offX=restK.x-restHip.x,offZ=restK.z-restHip.z;
+        if(Math.abs(offX)>=Math.abs(offZ)){
+          var want=Math.sign(offX)||sgn;
+          if((jk.x-bp.quadril.x)*want<0.01){
+            pfAddEuler(pose,"perna"+side,0,0,want*0.03);mexeu=true;colisoes++;
+          }
+        }else{
+          var wantZ=Math.sign(offZ)||1;
+          if((jk.z-bp.quadril.z)*wantZ<0.01){
+            pfAddEuler(pose,"perna"+side,-wantZ*0.03,0,0);mexeu=true;colisoes++;
+          }
+        }
+      }
+    });
+    if(!mexeu)break;
+  }
+  /* 3) pe plano no apoio + corpo nao afunda */
+  var pos2=tposePosedPos(pose,rootY);
+  var restFootY=Math.min(pfRestPos("peE").y,pfRestPos("peD").y);
+  var global=poseGlobalFromLocal(pose);
+  ["peE","peD"].forEach(function(id){
+    var p=pos2[id];
+    if(p&&p.y<=restFootY+0.07&&rootY<0.10){
+      var ge=pfEulerOf(global[id]);
+      var corr=pfClamp(-ge.x*0.75,-0.55,0.55);
+      if(Math.abs(corr)>0.01)pfAddEuler(pose,id,corr,0,0);
+    }
+  });
+  pos2=tposePosedPos(pose,rootY);
+  var minFootY=Math.min(pos2.peE.y,pos2.peD.y);
+  var lift=0;
+  if(minFootY<restFootY-0.005){
+    lift=Math.min(restFootY-minFootY,0.30);
+    rootY+=lift;
+  }else if(minFootY>restFootY+0.005){
+    /* corpo assenta ate o pe apoiar (andar nao flutua). Nao puxa
+       correr/pular/cair (opts.pull=0) nem sentado/deitado. */
+    var pullMax=opts&&opts.pull!==undefined?opts.pull:(rootY<=0.02?0.045:0);
+    var restHipY=pfRestPos("quadril").y;
+    if(pullMax>0&&rootY>-0.12&&pos2.quadril.y>restHipY-0.18){
+      var pull=Math.min(minFootY-restFootY,pullMax,
+        Math.max(0,rootY+0.065));
+      rootY-=pull;lift=-pull;
+    }
+  }
+  pfPhysInfo={corrigidas:corrigidas,lift:+lift.toFixed(4),
+    colisoes:colisoes,aterrissagem:pfPhysInfo.aterrissagem||0,
+    minFootY:+minFootY.toFixed(4),restFootY:+restFootY.toFixed(4)};
+  return{pose:pose,rootY:rootY};
+}
+/* Peso/inercia: so enquanto toca (play/TESTAR). Arrastar na mao nao atrasa. */
+function pfTemporal(pose,rootY){
+  var now=performance.now();
+  var dt=pfPhysState.lastT?pfClamp((now-pfPhysState.lastT)/1000,0.001,0.05):0.016;
+  pfPhysState.lastT=now;
+  /* aterrissagem: vinha caindo e chegou no chao -> amortece */
+  if(pfPhysState.prevRootY!==null){
+    var vel=(rootY-pfPhysState.prevRootY)/Math.max(dt,0.001);
+    if(pfPhysState.prevRootY>0.07&&rootY<=0.03&&vel<-0.25)
+      pfPhysState.landing=1;
+  }
+  pfPhysState.prevRootY=rootY;
+  pfPhysState.landing*=Math.exp(-dt*6.5);
+  if(pfPhysState.landing<0.01)pfPhysState.landing=0;
+  pfPhysInfo.aterrissagem=+pfPhysState.landing.toFixed(3);
+  if(!pfPhysState.pose){
+    pfPhysState.pose=studioClonePose(pose);
+    pfPhysState.rootY=rootY;
+  }
+  var tau={cabeca:0.11,maoE:0.11,maoD:0.11,cotoveloE:0.085,cotoveloD:0.085,
+    ombroE:0.085,ombroD:0.085,peito:0.06,quadril:0.03};
+  Ye.forEach(function(j){
+    var t=tau[j.id]||0.035;
+    var a=1-Math.exp(-dt/t);
+    /* salto grande (loop/animacao nova): nao arrasta o corpo */
+    var dot=Math.abs(pfPhysState.pose[j.id].dot(pose[j.id]));
+    if(dot<0.55)a=1;
+    pfPhysState.pose[j.id].slerp(pose[j.id],a);
+  });
+  var ar=1-Math.exp(-dt/0.045);
+  if(Math.abs(rootY-pfPhysState.rootY)>0.35)ar=1;
+  pfPhysState.rootY+=(rootY-pfPhysState.rootY)*ar;
+  var outPose=studioClonePose(pfPhysState.pose);
+  var outRoot=pfPhysState.rootY-0.028*pfPhysState.landing;
+  if(pfPhysState.landing>0){
+    pfAddEuler(outPose,"joelhoE",0.10*pfPhysState.landing,0,0);
+    pfAddEuler(outPose,"joelhoD",0.10*pfPhysState.landing,0,0);
+    pfAddEuler(outPose,"peito",0.05*pfPhysState.landing,0,0);
+  }
+  /* pe plantado firme: joelho de apoio nao fica dobrando/d deslizando */
+  try{
+    var pos=tposePosedPos(outPose,outRoot);
+    var restFootY=Math.min(pfRestPos("peE").y,pfRestPos("peD").y);
+    ["E","D"].forEach(function(side){
+      var p=pos["pe"+side],prev=pfPhysState.prevFeet&&pfPhysState.prevFeet[side];
+      if(p&&p.y<=restFootY+0.045&&prev&&p.z<prev.z-0.0005){
+        var e=pfEulerOf(outPose["joelho"+side]);
+        e.x*=0.94;
+        outPose["joelho"+side].setFromEuler(e);
+      }
+    });
+    pfPhysState.prevFeet={E:{y:pos.peE.y,z:pos.peE.z},
+                          D:{y:pos.peD.y,z:pos.peD.z}};
+  }catch(e){}
+  return{pose:outPose,rootY:outRoot};
+}
+function pfResetTemporal(){
+  pfPhysState={pose:null,rootY:null,lastT:0,prevRootY:null,landing:0,prevFeet:null};
+}
+/* --- ganchos: estudio (pronta/importada/manual) + exportar --- */
+var pfStudioApplyOrig=studioApply;
+studioApply=function(pose,rootY){
+  if(!pfPhysicsOn)return pfStudioApplyOrig(pose,rootY);
+  var c=pfConstrain(pose,rootY);
+  if(studio.playing){
+    var t=pfTemporal(c.pose,c.rootY);
+    return pfStudioApplyOrig(t.pose,t.rootY);
+  }
+  pfResetTemporal();
+  return pfStudioApplyOrig(c.pose,c.rootY);
+};
+var pfStudioSampleOrig=studioSample;
+studioSample=function(anim,t){
+  var smp=pfStudioSampleOrig(anim,t);
+  if(!pfPhysicsOn)return smp;
+  var grounded={andar:0.055,parado:0.045,acenar:0.045,atacar:0.045,
+    chutar:0.045,sentar:0,deitar:0,correr:0,pular:0,cair:0,dancar:0,girar:0};
+  var pull=anim&&anim.lib in grounded?grounded[anim.lib]:undefined;
+  var c=pfConstrain(smp.pose,smp.rootY,pull===undefined?null:{pull:pull});
+  return{pose:c.pose,rootY:c.rootY};
+};
+var pfStudioPauseOrig=studioPause;
+studioPause=function(){
+  var wasPlaying=studio.playing;
+  pfStudioPauseOrig();
+  if(wasPlaying&&pfPhysicsOn&&pfPhysState.pose){
+    /* congela na pose com peso, sem pulo ao pausar */
+    pfStudioApplyOrig(studioClonePose(pfPhysState.pose),
+      (pfPhysState.rootY||0)-0.028*pfPhysState.landing);
+  }
+};
+/* --- ganchos: TESTAR (andar/agachar/pular procedural) --- */
+var pfProcPoseOrig=procPose;
+procPose=function(kind,time){
+  var p=pfProcPoseOrig(kind,time);
+  if(!pfPhysicsOn)return p;
+  var c=pfConstrain(studioEulerToPose(p.rot),p.rootY,
+    {pull:(kind==="walk"||kind==="idle"||p.rootY<=0.04)?0.055:0});
+  var rot={};
+  Ye.forEach(function(j){
+    var e=pfEulerOf(c.pose[j.id]);
+    rot[j.id]=[e.x,e.y,e.z];
+  });
+  return{rot:rot,rootY:c.rootY,jump:p.jump};
+};
+var pfDxOrig=dx;
+dx=function(time){
+  if(!pfPhysicsOn)return pfDxOrig(time);
+  var p=procPose("test",time);
+  var t=pfTemporal(studioEulerToPose(p.rot),p.rootY);
+  var rot={};
+  Ye.forEach(function(j){
+    var e=pfEulerOf(t.pose[j.id]);
+    rot[j.id]=[e.x,e.y,e.z];
+  });
+  hx(rot,t.rootY);
+  mr.scale.setScalar(Lt.clamp(1-p.jump*.45,.6,1));
+  mr.material.opacity=.34*Lt.clamp(1-p.jump*.8,.45,1);
+};
+/* --- chave FÍSICA no ANIMAR e no TESTAR (dentro da folha tambem,
+       porque a folha move o painel real da pagina) --- */
+function pfSyncButtons(){
+  document.querySelectorAll(".pfPhysicsBtn").forEach(function(b){
+    b.classList.toggle("on",pfPhysicsOn);
+    b.setAttribute("aria-pressed",pfPhysicsOn?"true":"false");
+    b.textContent=pfPhysicsOn?"🧲 FÍSICA ✓":"🧲 FÍSICA";
+  });
+}
+function pfSetPhysics(on){
+  pfPhysicsOn=!!on;
+  try{localStorage.setItem("puppet-frog-fisica-v90",pfPhysicsOn?"1":"0");}catch(e){}
+  pfResetTemporal();
+  pfSyncButtons();
+  if(typeof studioApplyTime==="function"&&document.body.dataset.page==="animar")
+    studioApplyTime();
+  if(typeof vt==="function")
+    vt(pfPhysicsOn?"Física ligada 🧲 corpo de verdade":"Física desligada");
+  return pfPhysicsOn;
+}
+(function pfAddButtons(){
+  var row=ne("studioExtraRow");
+  if(row&&!ne("pfPhysicsBtn")){
+    var b=document.createElement("button");
+    b.className="studioBtn pfPhysicsBtn";b.id="pfPhysicsBtn";b.type="button";
+    b.setAttribute("aria-label","Física do corpo nas animações");
+    b.onclick=function(){pfSetPhysics(!pfPhysicsOn);};
+    row.appendChild(b);
+  }
+  var testPage=ne("page-testar");
+  if(testPage&&!ne("pfPhysicsBtnTest")){
+    var b2=document.createElement("button");
+    b2.className="mainBtn pfPhysicsBtn";b2.id="pfPhysicsBtnTest";b2.type="button";
+    b2.setAttribute("aria-label","Física do corpo nas animações");
+    b2.onclick=function(){pfSetPhysics(!pfPhysicsOn);};
+    var anchor=ne("testPageBtn");
+    if(anchor&&anchor.nextSibling)testPage.insertBefore(b2,anchor.nextSibling);
+    else testPage.appendChild(b2);
+  }
+  var hint=ne("studioHint");
+  if(hint&&hint.textContent.indexOf("FÍSICA")<0)
+    hint.textContent+=" 🧲 FÍSICA mantém as juntas naturais, os pés no chão e o peso suave.";
+  pfSyncButtons();
+})();
+window.__pfPhysics={
+  get on(){return pfPhysicsOn;},
+  set:function(on){return pfSetPhysics(on);},
+  info:function(){return Object.assign({on:pfPhysicsOn},pfPhysInfo);},
+  posed:function(){
+    var pos=tposePosedPos(studio.pose||studioIdentity(),studio.rootY||0);
+    var o={};Ye.forEach(function(j){
+      o[j.id]=[pos[j.id].x,pos[j.id].y,pos[j.id].z].map(function(v){return +v.toFixed(4);});
+    });
+    return o;
+  },
+  euler:function(){
+    var o={};Ye.forEach(function(j){
+      var e=pfEulerOf((studio.pose||studioIdentity())[j.id]);
+      o[j.id]=[e.x,e.y,e.z].map(function(v){return +v.toFixed(4);});
+    });
+    return o;
+  }
+};
+
+
 window.__pfImportGlb=ix;window.__pfExportGlb=doExportGLB;
-window.__editor={studio:{state:()=>studioState(),record:()=>studioRecordKey(),library:k=>studioLibrary(k),mirror:()=>studioMirror(),onion:on=>studioOnionSet(on),onionInfo:()=>studioOnionInfo(),play:()=>studioPlay(),pause:()=>studioPause(),newAnim:()=>studioNewAnimation(),setTime:t=>studioSetTime(t),selectKey:i=>studioSelectKey(i),rotateJoint:(id,x,y,z)=>studioRotateJoint(id,x,y,z),selectAnim:i=>studioSelectAnim(i),touchInfo:()=>({dragJoint:studioDrag&&!studioDrag.orbit?studioDrag.jointId:null,label:ne("animJointLabel")?ne("animJointLabel").textContent:"",labelVisible:!!(ne("animJointLabel")&&ne("animJointLabel").classList.contains("show")),loupe:!!(document.getElementById("loupe")&&document.getElementById("loupe").classList.contains("show")),scrubbing:ne("studioTrackWrap").classList.contains("scrubbing")})},paintInfo:()=>paintInfo(),paintAt:(x,y)=>paintStrokeAt(x,y),setPaintJoint:i=>paintSelect(i),smoothPaint:()=>paintSmooth(),undoPaint:()=>paintUndo(),resetPaint:()=>paintReset(),setPaintMode:m=>paintSetMode(m),get activeJointCount(){return activeJoints().length},get ps2(){return ps2Info()},setPS2:on=>ps2Set(on),
+window.__editor={
+  detectOrientation:function(){return pfDetectOrientation();},
+  hideGhost:function(){if(typeof studioGhost!=="undefined"&&studioGhost)studioGhost.visible=false;},
+  joints:function(){var o={};Ye.forEach(function(j){o[j.id]=Xe[j.id].pos.toArray().map(function(v){return +v.toFixed(4);});});return o;},
+  rotateModelYaw:function(th,rot){
+    if(!Zt||dt||dr||!th)return false;
+    var geo=Zt.geometry;
+    geo.rotateY(th);geo.computeBoundingBox();
+    gt=geo.boundingBox.clone();
+    fn=geo.attributes.position.array.slice();
+    geo.attributes.position.needsUpdate=true;
+    if(geo.attributes.normal)geo.attributes.normal.needsUpdate=true;
+    Ye.forEach(function(j){["pos","initial"].forEach(function(k){
+      var p=Xe[j.id][k],r=rot([p.x,p.y,p.z]);p.set(r[0],r[1],r[2]);});});
+    if(typeof transformUndoStack==="function")
+      transformUndoStack(function(p){return rot(p);},
+        function(n){return rot(n);});
+    if(typeof origJointPos!=="undefined"&&origJointPos)
+      origJointPos=origJointPos.map(function(p){return p?rot(p):null;});
+    if(typeof clipState!=="undefined"&&clipState&&clipState.group)
+      clipState.group.rotateY(th);
+    fi=null;ki=null;Bo=null;
+    if(typeof studioGhostSig!=="undefined")studioGhostSig="";
+    if(typeof tposeBase!=="undefined"){tposeBase=false;tposeAntesJoints=null;}
+    if(typeof poseResetForModel==="function")poseResetForModel();
+    Dn();gn();
+    if(typeof frameSoon==="function")frameSoon(60);
+    return true;
+  },
+  startManual:function(){
+    if(dt||dr||!_i){vt("Espera o modelo carregar 🐸");return false;}
+    yr();
+    manualResetForModel();
+    manualOriginalUsed=false;useOrigWeights=false;fi=null;ki=null;Bo=null;
+    var first=Ye[0];
+    if(first&&typeof Kn==="function")Kn(0,true,true);
+    lx();Dn();gn();manualRefreshUI();
+    if(typeof frameSoon==="function")frameSoon(60);
+    ur("Colocar manualmente ✋ Arrasta cada bolinha da fileira até o lugar dela, junta a junta. DESFAZER volta.");
+    vt("Manual: coloca o Quadril ✋");
+    return true;
+  },studio:{state:()=>studioState(),record:()=>studioRecordKey(),library:k=>studioLibrary(k),mirror:()=>studioMirror(),onion:on=>studioOnionSet(on),onionInfo:()=>studioOnionInfo(),play:()=>studioPlay(),pause:()=>studioPause(),newAnim:()=>studioNewAnimation(),setTime:t=>studioSetTime(t),selectKey:i=>studioSelectKey(i),rotateJoint:(id,x,y,z)=>studioRotateJoint(id,x,y,z),selectAnim:i=>studioSelectAnim(i),touchInfo:()=>({dragJoint:studioDrag&&!studioDrag.orbit?studioDrag.jointId:null,label:ne("animJointLabel")?ne("animJointLabel").textContent:"",labelVisible:!!(ne("animJointLabel")&&ne("animJointLabel").classList.contains("show")),loupe:!!(document.getElementById("loupe")&&document.getElementById("loupe").classList.contains("show")),scrubbing:ne("studioTrackWrap").classList.contains("scrubbing")})},paintInfo:()=>paintInfo(),paintAt:(x,y)=>paintStrokeAt(x,y),setPaintJoint:i=>paintSelect(i),smoothPaint:()=>paintSmooth(),undoPaint:()=>paintUndo(),resetPaint:()=>paintReset(),setPaintMode:m=>paintSetMode(m),get activeJointCount(){return activeJoints().length},get ps2(){return ps2Info()},setPS2:on=>ps2Set(on),
 get yaw(){return En},get pitch(){return Gi},get view(){return Xu()},turnLeft:()=>Fo(45),turnRight:()=>Fo(-45),goFront:()=>Rs(0,"frente"),goSide:()=>Rs(Math.PI/2,"lado esquerdo"),goBack:()=>Rs(Math.PI,"costas"),get model(){return Object.assign({},kt)},get clips(){return clipState?clipState.clips.map(c=>c.name+':'+c.kind):[]},get testMode(){return dt?(clipState?clipState.mode:'bones'):'off'},get joints(){let o={};for(let j of Ye)o[j.id]=Xe[j.id].pos.toArray();return o},playClip:k=>playClipKind(k),get importing(){return dr},status:()=>ne("modelStatus").textContent,modelName:()=>ne("modelName").textContent,get ready(){return _i},get texLoaded(){return window.__texLoaded},get testing(){return dt},get selected(){return Ye[yt].id},joints:()=>Object.fromEntries(Ye.map(i=>[i.id,Xe[i.id].pos.toArray()])),bounds:()=>gt?{min:gt.min.toArray(),max:gt.max.toArray()}:null,select:i=>{let e=Ye.findIndex(t=>t.id===i);e>=0&&Kn(e)},screenPos:i=>Xo(Xe[i]),setJoint:(i,e)=>{Xe[i].pos.fromArray(e),Vo(Xe[i])},get mirror(){return mi},get snap(){return gi},get clean(){return Vi},get bonesVisible(){return Is.visible},bonesInfo:()=>({capsules:boneCapsules.length,
   capsuleVisible:boneCapsules.filter(b=>b.mesh.visible).length,
   rings:Ye.filter(j=>Xe[j.id].ring).length,
@@ -10097,6 +10919,7 @@ cleanZoomEnter:()=>limpaZoomEnter(),cleanZoomExit:()=>limpaZoomExit(),get swipeU
     }
     if(tapDown&&Math.hypot(e.clientX-tapDown.x,e.clientY-tapDown.y)>10)tapDown=null;
     if(GP.size!==2||!tw||!modeOn())return;
+    if(window.__pfCamLocked&&__pfCamLocked()){const [a2,b2]=[...GP.values()];tw={ang:Math.atan2(b2.y-a2.y,b2.x-a2.x),my:(a2.y+b2.y)/2};return;}
     if(page()==="pintar")return;       // o PINTAR ja tem torcer/zoom/mover
     const [a,b]=[...GP.values()];
     const ang=Math.atan2(b.y-a.y,b.x-a.x),my=(a.y+b.y)/2;
@@ -10122,7 +10945,7 @@ cleanZoomEnter:()=>limpaZoomEnter(),cleanZoomExit:()=>limpaZoomExit(),get swipeU
         best=Math.min(best,Math.hypot(p.x-e.clientX,p.y-e.clientY));}
       return best>44;
     }catch(_){return true;}})();
-    const canTap=page()!=="pintar"||paintRotate;
+    const canTap=(page()!=="pintar"||paintRotate)&&!(window.__pfCamLocked&&__pfCamLocked());
     if(e.type==="pointerup"&&td&&td.id===e.pointerId&&now-td.t<350&&canTap&&emptyPlace&&
        Math.abs(En-moved0.e)<.02&&Math.abs(Gi-moved0.g)<.02){
       if(lastTap&&now-lastTap.t<450&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<56){
@@ -17204,6 +18027,7 @@ body.testing.limpaSheet #cleanBarTestar{display:flex!important}
     if(!el)return;
     if(sheetPage&&sheetPage!==p)closeSheet();
     sheetBody.appendChild(el);
+    sheetBody.scrollTop=0;
     sheetPage=p;
     sheetTitle.textContent=TITLES[p]||'Botões';
     sheet.classList.remove('collapsed');
@@ -17317,9 +18141,9 @@ body.limpaSheet #swipeHint.show{display:block!important;
   var grab=document.createElement('div');
   grab.id='cleanSheetGrab';
   grab.setAttribute('role','button');
-  grab.setAttribute('aria-label','Arrasta pra cima pra sair da tela limpa');
+  grab.setAttribute('aria-label','Arrasta pra baixo pra minimizar, pra cima pra sair');
   grab.innerHTML='<span class="grabPill" aria-hidden="true"></span>'+
-    '<span class="grabTxt">arrasta pra cima pra sair</span>'+
+    '<span class="grabTxt">↓ arrasta pra minimizar · ↑ sair</span>'+
     '<span class="grabPill" aria-hidden="true"></span>';
   sheet.insertBefore(grab,sheet.firstChild);
   var drag=null;
@@ -17359,5 +18183,181 @@ body.limpaSheet #swipeHint.show{display:block!important;
   grab.addEventListener('pointercancel',function(){drag=null;});
 })();
 </script>
+
+
+<style>
+/* v88: folha aberta trava a camera; conteudo nunca cortado no topo */
+#cleanSheetBody{flex:1 1 auto;min-height:0;scroll-padding-top:8px}
+#cleanSheetGrab{height:34px;font-size:11.5px}
+body.pfCamLocked #cleanSheetTitle::after{content:' 🔒';font-size:11px;font-weight:900;color:#2f6b3e}
+</style>
+<script>
+/* ===== v88: alca minimiza, modelo travado com folha aberta,
+   camera livre so com ESCONDER (folha recolhida) ===== */
+(function(){
+  var sheet=document.getElementById('cleanSheet');
+  if(!sheet)return;
+  function locked(){
+    return document.body.classList.contains('limpaSheet')&&
+      !sheet.classList.contains('collapsed');
+  }
+  window.__pfCamLocked=locked;
+  function sync(){
+    document.body.classList.toggle('pfCamLocked',locked());
+    var t=document.getElementById('cleanSheetToggle');
+    if(t)t.title=locked()?'Esconde a folha e libera a câmera':'Mostra os botões e trava a câmera';
+  }
+  new MutationObserver(sync).observe(sheet,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+  var body=document.getElementById('cleanSheetBody');
+  var toggle=document.getElementById('cleanSheetToggle');
+  if(toggle&&body)toggle.addEventListener('click',function(){
+    if(!sheet.classList.contains('collapsed'))body.scrollTop=0;
+  });
+  sync();
+})();
+</script>
+
+<style>
+/* v89: FRENTE/LADO na folha do tela limpa (camera travada com folha
+   aberta, mas a vista se corrige sem esconder) */
+#pfViewRow{display:none;gap:8px;flex:none;padding:7px 8px;
+  background:rgba(255,255,255,.4);border-bottom:1.5px solid rgba(47,125,62,.2)}
+body.limpaSheet #pfViewRow{display:flex}
+body.limpaSheet #cleanSheet.collapsed #pfViewRow{display:none}
+#pfViewRow button{flex:1;min-height:42px;border-radius:13px;font-family:inherit;
+  font-size:13px;font-weight:950;letter-spacing:.03em;cursor:pointer;
+  border:1.5px solid rgba(47,125,62,.55);background:rgba(255,255,255,.8);
+  color:#20512e;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#pfViewRow button:active{background:#ffd94d;color:#5a3a00}
+</style>
+<script>
+/* v89: botoes FRENTE/LADO dentro da folha, respeitando a frente
+   real do modelo (window.__pfGoView detecta a orientacao) */
+(function(){
+  var sheet=document.getElementById('cleanSheet');
+  if(!sheet)return;
+  var head=document.getElementById('cleanSheetHead');
+  var row=document.createElement('div');
+  row.id='pfViewRow';
+  row.setAttribute('role','group');
+  row.setAttribute('aria-label','Vista do modelo');
+  row.innerHTML='<button type="button" id="pfViewFront">FRENTE</button>'+
+    '<button type="button" id="pfViewSide">LADO</button>';
+  if(head&&head.nextSibling)sheet.insertBefore(row,head.nextSibling);
+  else sheet.appendChild(row);
+  row.querySelector('#pfViewFront').addEventListener('click',function(){
+    if(window.__pfGoView)__pfGoView('frente');
+  });
+  row.querySelector('#pfViewSide').addEventListener('click',function(){
+    if(window.__pfGoView)__pfGoView('lado');
+  });
+})();
+</script>
+
+<script>
+/* ===== v91: simplifica OSSOS/ANIMAR e corrige animacoes quebradas =====
+   Causa das pernas espalhadas (print do Lucas): modelo com frente -Z
+   (alienigena) ganhava juntas E/D espelhadas, mas pesos, fisica e
+   animacoes assumem frente +Z e E em +X. A colisao do joelho empurrava
+   as pernas pra fora a cada quadro. Correcao: ao colocar os ossos
+   (automatico ou manual), gira o MODELO inteiro pra frente canonica
+   (+Z) — juntas, pesos e animacoes passam a falar a mesma lingua. */
+(function(){
+  function el(id){return document.getElementById(id);}
+  function pfCanonicalize(){
+    try{
+      if(!window.__editor||!__editor.detectOrientation)return 0;
+      var o=__editor.detectOrientation();
+      var yaw=o.frontYaw||0;
+      if(!yaw)return 0;
+      var th=-yaw,cos=Math.cos(th),sin=Math.sin(th);
+      var rot=function(p){return [p[0]*cos+p[2]*sin,p[1],-p[0]*sin+p[2]*cos];};
+      var ed=window.__editor;
+      if(!ed.rotateModelYaw||!ed.rotateModelYaw(th,rot))return 0;
+      window.__pfFrontYaw=0;
+      return yaw;
+    }catch(e){console.warn("v91 canonicalize",e);return 0;}
+  }
+  window.__pfCanonicalize=pfCanonicalize;
+  /* AUTOMATICO: canonicaliza antes de estimar (o clique original roda depois) */
+  var auto=el("autoBonesBtn");
+  if(auto)auto.addEventListener("click",function(){pfCanonicalize();},true);
+  /* COLOCAR MANUALMENTE: fileira neutra + guia junta a junta */
+  var man=el("manualBonesBtn");
+  if(man)man.addEventListener("click",function(){
+    pfCanonicalize();
+    if(window.__editor&&__editor.startManual)__editor.startManual();
+  });
+  /* importar animacoes: pose importada assume frente canonica */
+  new MutationObserver(function(){
+    if(document.body.dataset.page!=="animar"&&window.__editor&&__editor.hideGhost)
+      __editor.hideGhost();
+  }).observe(document.body,{attributes:true,attributeFilter:["data-page","class"]});
+  var imp=el("importAnimBtn");
+  if(imp)imp.addEventListener("click",function(){pfCanonicalize();},true);
+})();
+</script>
+<style id="v91style">
+/* v91: OSSOS so 2 botoes grandes; ANIMAR organizado */
+#readyRow{grid-template-columns:1fr 1fr!important}
+#readyRow .readyBtn{min-height:52px;font-size:13px}
+#studioLib{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px}
+#studioLib .studioLibBtn{min-height:46px;font-size:12.5px}
+#studioExtraRow{flex-wrap:wrap}
+#studioExtraRow .studioBtn{flex:1 1 30%}
+#cleanSheetBody #studioLib .studioLibBtn{min-height:48px}
+#studioAnimChips{flex-wrap:wrap!important;overflow:visible!important}
+#page-animar .studioRow{flex-wrap:wrap}
+</style>
+
+<script>
+/* ===== v92: modelo abre DE FRENTE no MODELO =====
+   Antes o alienigena (frente -Z / de lado) abria de perfil e so
+   virava de frente depois do AUTOMATICO. Agora, quando um modelo
+   novo carrega (nome/caixa mudam e estabilizam), a camera vai pra
+   frente real dele uma vez — girar na mao depois nao e desfeito. */
+(function(){
+  var lastSig=null,timer=null;
+  function sig(){
+    try{
+      var ed=window.__editor;
+      if(!ed||!ed.ready||ed.importing)return null;
+      var b=ed.bounds(); if(!b)return null;
+      var r=function(a){return a.map(function(v){return v.toFixed(2);}).join(',');};
+      return ed.modelName()+'|'+r(b.min)+'|'+r(b.max);
+    }catch(e){return null;}
+  }
+  setInterval(function(){
+    var cur=sig();
+    if(!cur||cur===lastSig)return;
+    lastSig=cur;
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      if(sig()!==cur)return;              /* ainda carregando/aliviando */
+      try{
+        if(window.__editor&&__editor.testing)return;
+        if(window.__pfGoView)__pfGoView('frente');
+      }catch(e){}
+    },350);
+  },400);
+})();
+</script>
+<style id="v92style">
+/* v92: folha do ANIMAR sem corte — mais alta, botoes compactos e
+   rolagem visivel (antes a barra era escondida e parecia cortado) */
+body[data-page="animar"] #cleanSheet{max-height:66dvh}
+#cleanSheetBody{scrollbar-width:thin;scrollbar-color:rgba(47,125,62,.55) transparent;
+  padding-bottom:16px}
+#cleanSheetBody::-webkit-scrollbar{display:block;width:6px}
+#cleanSheetBody::-webkit-scrollbar-thumb{background:rgba(47,125,62,.55);border-radius:99px}
+#cleanSheetBody #page-animar{gap:5px}
+#cleanSheetBody #page-animar button{min-height:42px}
+#cleanSheetBody #studioLib .studioLibBtn{min-height:44px}
+@media (orientation:landscape){
+  body[data-page="animar"] #cleanSheet{max-height:none}
+}
+</style>
+
 </body>
 </html>

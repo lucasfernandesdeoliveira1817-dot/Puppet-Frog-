@@ -188,6 +188,108 @@ jobs:
               main.write_text(src)
               print("Modo imersivo + voltar aplicado")
           PYEOF
+      - name: Ponte de salvar arquivo (exportar no APK)
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib
+          # v83: blob + a.download e ignorado pelo WebView do APK (era o
+          # "nao da para exportar"). A ponte PuppetFrogNative salva em
+          # Downloads via MediaStore e devolve ok|Downloads/nome ou
+          # erro|motivo pro JavaScript avisar na tela.
+          main = pathlib.Path("android/app/src/main/java/com/lucasfernandes/puppetfrog/MainActivity.java")
+          src = main.read_text()
+          if "PuppetFrogNative" not in src:
+              imports = (
+                  "import android.content.ContentValues;\n"
+                  "import android.content.Intent;\n"
+                  "import android.database.Cursor;\n"
+                  "import android.net.Uri;\n"
+                  "import android.os.Environment;\n"
+                  "import android.provider.MediaStore;\n"
+                  "import android.util.Base64;\n"
+                  "import android.webkit.JavascriptInterface;\n"
+                  "import java.io.File;\n"
+                  "import java.io.FileOutputStream;\n"
+                  "import java.io.OutputStream;\n"
+              )
+              src = src.replace("import com.getcapacitor.BridgeActivity;",
+                  "import com.getcapacitor.BridgeActivity;\n" + imports, 1)
+              bridge = (
+                  "    public class PuppetFrogBridge {\n"
+                  "        @JavascriptInterface\n"
+                  "        public String saveFile(String name, String b64, String mime) {\n"
+                  "            try {\n"
+                  "                byte[] data = Base64.decode(b64, Base64.DEFAULT);\n"
+                  "                String safe = (name == null ? \"arquivo\" : name)"
+                  ".replaceAll(\"[^A-Za-z0-9._-]\", \"_\");\n"
+                  "                if (Build.VERSION.SDK_INT >= 29) {\n"
+                  "                    ContentValues v = new ContentValues();\n"
+                  "                    v.put(MediaStore.Downloads.DISPLAY_NAME, safe);\n"
+                  "                    v.put(MediaStore.Downloads.MIME_TYPE,"
+                  " mime == null ? \"application/octet-stream\" : mime);\n"
+                  "                    v.put(MediaStore.Downloads.RELATIVE_PATH,"
+                  " Environment.DIRECTORY_DOWNLOADS);\n"
+                  "                    v.put(MediaStore.Downloads.IS_PENDING, 1);\n"
+                  "                    Uri uri = getContentResolver().insert("
+                  "MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);\n"
+                  "                    if (uri == null) return \"erro|nao consegui criar o arquivo em Downloads.\";\n"
+                  "                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {\n"
+                  "                        if (out == null) return \"erro|nao consegui abrir o arquivo em Downloads.\";\n"
+                  "                        out.write(data);\n"
+                  "                    }\n"
+                  "                    v.clear();\n"
+                  "                    v.put(MediaStore.Downloads.IS_PENDING, 0);\n"
+                  "                    getContentResolver().update(uri, v, null, null);\n"
+                  "                    String shown = safe;\n"
+                  "                    try (Cursor c = getContentResolver().query(uri,"
+                  " new String[]{MediaStore.Downloads.DISPLAY_NAME}, null, null, null)) {\n"
+                  "                        if (c != null && c.moveToFirst() && c.getString(0) != null)"
+                  " shown = c.getString(0);\n"
+                  "                    } catch (Exception ignored) {}\n"
+                  "                    return \"ok|Downloads/\" + shown;\n"
+                  "                } else {\n"
+                  "                    File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);\n"
+                  "                    if (dir == null) dir = getFilesDir();\n"
+                  "                    File f = new File(dir, safe);\n"
+                  "                    int i = 1;\n"
+                  "                    while (f.exists()) {\n"
+                  "                        int dot = safe.lastIndexOf('.');\n"
+                  "                        String alt = dot > 0 ? safe.substring(0, dot) + \" (\" + i + \")\""
+                  " + safe.substring(dot) : safe + \" (\" + i + \")\";\n"
+                  "                        f = new File(dir, alt); i++;\n"
+                  "                    }\n"
+                  "                    try (FileOutputStream out = new FileOutputStream(f)) { out.write(data); }\n"
+                  "                    return \"ok|\" + f.getAbsolutePath();\n"
+                  "                }\n"
+                  "            } catch (Exception e) {\n"
+                  "                return \"erro|\" + (e.getMessage() == null ? e.toString() : e.getMessage());\n"
+                  "            }\n"
+                  "        }\n"
+                  "        @JavascriptInterface\n"
+                  "        public String openUrl(String url) {\n"
+                  "            try {\n"
+                  "                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));\n"
+                  "                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);\n"
+                  "                startActivity(i);\n"
+                  "                return \"ok\";\n"
+                  "            } catch (Exception e) {\n"
+                  "                return \"erro|\" + (e.getMessage() == null ? e.toString() : e.getMessage());\n"
+                  "            }\n"
+                  "        }\n"
+                  "    }\n"
+              )
+              src = src.replace("    private void hideSystemBars() {",
+                  bridge + "    private void hideSystemBars() {", 1)
+              src = src.replace("        super.onCreate(savedInstanceState);",
+                  "        super.onCreate(savedInstanceState);\n"
+                  "        if (getBridge() != null && getBridge().getWebView() != null) {\n"
+                  "            getBridge().getWebView().addJavascriptInterface("
+                  "new PuppetFrogBridge(), \"PuppetFrogNative\");\n"
+                  "            getBridge().getWebView().reload();\n"
+                  "        }", 1)
+              main.write_text(src)
+              print("Ponte PuppetFrogNative aplicada")
+          PYEOF
       - name: Definir versão do APK
         run: |
           VER=$(node -p "require('./package.json').version")
